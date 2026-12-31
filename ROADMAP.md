@@ -7,6 +7,7 @@
 - Barcode scanning with Open Food Facts lookup
 - Remembered name, amount, location and nutrition per barcode
 - Editing with recorded corrections, search, best-before warnings
+- Product search by name and brand
 
 ## Next
 1. Deploy and verify against the live Supabase project
@@ -14,12 +15,14 @@
 3. Link pantry lots to their barcode, so nutrition can be used in recipes and the food log
 
 ## Later
+- Daily push notification about items about to expire, with a recipe suggestion (much later)
+- Generic foods (flour, potatoes) with nutrition from Livsmedelsverket
 Receipt scanning, recipes and nutrition, food log, meal planning, shopping list, productization.
 A receipt-reading prototype can run in parallel once sample receipts exist.
 
 ## Known issues
 - Scanned product names are stored as ingredient names; separate `products` and `barcodes` tables are still to come.
-- Open Food Facts lookups share the server's rate limit (100 per minute).
+- Open Food Facts lookups share the server's rate limit (about 10 searches per minute; check the current product-read limit).
 - Two simultaneous adds can create the same ingredient twice.
 - Deleting the last member of a household leaves its data behind; needed before account deletion ships.
 - Database tests use a stand-in for Supabase auth; verify once against the real project.

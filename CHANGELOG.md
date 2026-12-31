@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added product search by name and brand
 - Added editing, search, best-before warnings and a compact pantry list
 - Scanned products are remembered per household, including nutrition (needs a new migration)
 - Added barcode scanning and manual code entry with Open Food Facts lookup

@@ -76,7 +76,7 @@ export async function addItem(form: FormData) {
   if (added.error) redirect("/?error=save");
 
   const barcode = String(form.get("barcode") ?? "");
-  if (source === "barcode" && isValidBarcode(barcode)) {
+  if (isValidBarcode(barcode)) {
     await remember(supabase, householdId, barcode, item);
   }
   revalidatePath("/");

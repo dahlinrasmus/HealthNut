@@ -81,5 +81,14 @@
     "heading": "Går snart ut",
     "bestBefore": "bäst före",
     "passed": "datum passerat"
+  },
+  "find": {
+    "title": "Sök vara",
+    "placeholder": "T.ex. Skånemejerier mellanmjölk",
+    "own": "Dina sparade varor",
+    "noCalories": "kalorier saknas",
+    "failed": "Sökningen är upptagen eller otillgänglig. Vänta en minut och försök igen.",
+    "none": "Inga träffar. Prova färre ord.",
+    "manual": "Skriv in själv (utan kalorier)"
   }
 }
