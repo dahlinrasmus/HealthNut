@@ -1,0 +1,99 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { PGlite } from "@electric-sql/pglite";
+import { beforeAll, describe, expect, it } from "vitest";
+
+const migrations = new URL("../../../supabase/migrations/", import.meta.url);
+const ANNA = "00000000-0000-0000-0000-00000000000a";
+const BERT = "00000000-0000-0000-0000-00000000000b";
+
+let db: PGlite;
+let annaHome: string;
+let flour: string;
+let item: string;
+
+async function as(user: string | null) {
+  await db.exec("reset role");
+  await db.query("select set_config('request.jwt.claim.sub', $1, false)", [user ?? ""]);
+  await db.exec(`set role ${user ? "authenticated" : "anon"}`);
+}
+
+async function one<T>(sql: string, params: unknown[] = []): Promise<T> {
+  const { rows } = await db.query<{ v: T }>(sql, params);
+  return rows[0]!.v;
+}
+
+const count = (table: string) => one<number>(`select count(*)::int as v from ${table}`);
+const change = (delta: number, type: string) =>
+  one<string>("select record_inventory_change($1, $2, $3) as v", [item, delta, type]);
+
+beforeAll(async () => {
+  db = new PGlite();
+  await db.exec(readFileSync(new URL("./supabase-stub.sql", import.meta.url), "utf8"));
+  for (const file of readdirSync(migrations).sort()) {
+    await db.exec(readFileSync(new URL(file, migrations), "utf8"));
+  }
+  await db.query("insert into auth.users (id) values ($1), ($2)", [ANNA, BERT]);
+
+  await as(ANNA);
+  annaHome = await one("select id as v from households");
+  flour = await one("insert into ingredients (household_id, name) values ($1, 'Vetemjöl') returning id as v", [annaHome]);
+  item = await one("select add_inventory_item($1, $2, 1000, 'g', 'pantry') as v", [annaHome, flour]);
+});
+
+describe("pantry", () => {
+  it("gives each new user their own household", async () => {
+    await as(BERT);
+    expect(await count("households")).toBe(1);
+    expect(await one("select id as v from households")).not.toBe(annaHome);
+  });
+
+  it("keeps quantity and history in step", async () => {
+    await as(ANNA);
+    expect(Number(await change(-250, "consumed"))).toBe(750);
+    expect(Number(await one("select sum(delta) as v from inventory_transactions"))).toBe(750);
+  });
+
+  it("refuses to go below zero or use the wrong sign", async () => {
+    await as(ANNA);
+    await expect(change(-9999, "consumed")).rejects.toThrow("insufficient_quantity");
+    await expect(change(5, "consumed")).rejects.toThrow("check constraint");
+    expect(Number(await one("select quantity as v from inventory_items"))).toBe(750);
+  });
+
+  it("blocks direct writes that would skip the history", async () => {
+    await as(ANNA);
+    await expect(db.query("update inventory_items set quantity = 1")).rejects.toThrow("permission denied");
+    await expect(db.query("delete from inventory_transactions")).rejects.toThrow("permission denied");
+  });
+});
+
+describe("isolation between households", () => {
+  it("hides another household's data", async () => {
+    await as(BERT);
+    expect(await count("ingredients")).toBe(0);
+    expect(await count("inventory_items")).toBe(0);
+    expect(await count("inventory_transactions")).toBe(0);
+    expect(await count("household_members")).toBe(1);
+  });
+
+  it("stops another household from writing", async () => {
+    await as(BERT);
+    await expect(change(-1, "consumed")).rejects.toThrow("not_a_member");
+    await expect(
+      db.query("select add_inventory_item($1, $2, 1, 'g', 'pantry')", [annaHome, flour]),
+    ).rejects.toThrow("not_a_member");
+    const bertHome = await one<string>("select id as v from households");
+    await expect(
+      db.query("select add_inventory_item($1, $2, 1, 'g', 'pantry')", [bertHome, flour]),
+    ).rejects.toThrow("unknown_ingredient");
+    await expect(
+      db.query("insert into household_members values ($1, $2, 'owner')", [annaHome, BERT]),
+    ).rejects.toThrow("permission denied");
+  });
+
+  it("gives signed-out visitors nothing", async () => {
+    await as(null);
+    await expect(count("inventory_items")).rejects.toThrow("permission denied");
+    await expect(change(-1, "consumed")).rejects.toThrow("permission denied");
+  });
+});
