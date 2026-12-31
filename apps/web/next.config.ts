@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
 
-const config: NextConfig = {};
+const config: NextConfig = { transpilePackages: ["@healthnut/domain"] };
 
 export default config;
