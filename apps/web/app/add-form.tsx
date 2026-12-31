@@ -1,18 +1,25 @@
 import sv from "../messages/sv.json";
-import { LOCATIONS } from "../lib/item-input";
+import { LOCATIONS, type Location } from "../lib/item-input";
 import { addItem } from "./actions";
 
 interface Props {
   name?: string;
   quantity?: string;
   unit?: string;
-  fromBarcode?: boolean;
+  location?: Location;
+  /** Set after a scan. */
+  barcode?: string;
 }
 
-export function AddForm({ name = "", quantity = "", unit = "st", fromBarcode = false }: Props) {
+export function AddForm({ name = "", quantity = "", unit = "st", location = "pantry", barcode }: Props) {
   return (
     <form action={addItem}>
-      {fromBarcode && <input type="hidden" name="source" value="barcode" />}
+      {barcode && (
+        <>
+          <input type="hidden" name="source" value="barcode" />
+          <input type="hidden" name="barcode" value={barcode} />
+        </>
+      )}
       <label>
         {sv.pantry.name}
         <input name="name" maxLength={200} defaultValue={name} required />
@@ -31,7 +38,7 @@ export function AddForm({ name = "", quantity = "", unit = "st", fromBarcode = f
       </div>
       <label>
         {sv.pantry.location}
-        <select name="location" defaultValue="pantry">
+        <select name="location" defaultValue={location}>
           {LOCATIONS.map((l) => <option key={l} value={l}>{sv.locations[l]}</option>)}
         </select>
       </label>

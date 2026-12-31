@@ -2,6 +2,8 @@ import { isValidBarcode } from "@healthnut/domain";
 import Link from "next/link";
 import sv from "../messages/sv.json";
 import { lookupBarcode } from "../lib/product";
+import { findRemembered } from "../lib/remembered";
+import { createClient } from "../lib/supabase";
 import { AddForm } from "./add-form";
 
 const number = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 1 });
@@ -10,9 +12,13 @@ const number = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 1 });
 export async function Scanned({ barcode }: { barcode: string }) {
   const code = barcode.trim();
   const valid = isValidBarcode(code);
-  const lookup = valid ? await lookupBarcode(code) : null;
+  // The household's own earlier answer wins over the public database.
+  const known = valid ? await findRemembered(await createClient(), code) : null;
+  const lookup = valid && !known ? await lookupBarcode(code) : null;
   const product = lookup?.status === "found" ? lookup.product : null;
-  const per100 = product ? Object.entries(product.per100) : [];
+  const per100 = Object.entries(known?.nutrition_per_100 ?? product?.per100 ?? {});
+  const baseUnit = known?.unit ?? product?.size?.unit ?? "st";
+  const amount = known?.quantity ?? product?.size?.amount ?? 1;
 
   return (
     <main>
@@ -26,17 +32,19 @@ export async function Scanned({ barcode }: { barcode: string }) {
           <p>{sv.scan.code}: {code}</p>
           {per100.length > 0 && (
             <p>
-              {sv.scan.per100} {product?.size?.unit ?? "g"}:{" "}
+              {sv.scan.per100} {baseUnit === "ml" ? "ml" : "g"}:{" "}
               {per100.map(([key, value]) => `${sv.nutrients[key as keyof typeof sv.nutrients]} ${number.format(value)}`).join(" · ")}
             </p>
           )}
-          {product && <p><small>{sv.scan.attribution}</small></p>}
+          {known && <p role="status">{sv.scan.remembered}</p>}
+          {(product || per100.length > 0) && <p><small>{sv.scan.attribution}</small></p>}
           <AddForm
             key={code}
-            name={product?.name ?? ""}
-            quantity={product?.size ? String(product.size.amount).replace(".", ",") : "1"}
-            unit={product?.size?.unit ?? "st"}
-            fromBarcode
+            name={known?.name ?? product?.name ?? ""}
+            quantity={String(amount).replace(".", ",")}
+            unit={baseUnit}
+            location={known?.location ?? "pantry"}
+            barcode={code}
           />
         </>
       )}

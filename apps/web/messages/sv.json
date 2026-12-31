@@ -61,7 +61,8 @@
     "failed": "Det gick inte att söka just nu. Fyll i uppgifterna själv eller försök igen.",
     "per100": "Per 100",
     "attribution": "Uppgifter från Open Food Facts (ODbL). Kontrollera mot förpackningen.",
-    "added": "Varan lades till. Skanna nästa."
+    "added": "Varan lades till. Skanna nästa.",
+    "remembered": "Ifyllt som du sparade det förra gången."
   },
   "nutrients": {
     "kcal": "kcal",

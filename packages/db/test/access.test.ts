@@ -97,3 +97,32 @@ describe("isolation between households", () => {
     await expect(change(-1, "consumed")).rejects.toThrow("permission denied");
   });
 });
+
+describe("remembered products", () => {
+  const insert = (household: string) =>
+    db.query(
+      `insert into household_products (household_id, barcode, name, quantity, unit, location)
+       values ($1, '73513537', 'Mjölk', 1000, 'ml', 'fridge')`,
+      [household],
+    );
+
+  it("are private to the household", async () => {
+    await as(ANNA);
+    await insert(annaHome);
+    expect(await count("household_products")).toBe(1);
+
+    await as(BERT);
+    expect(await count("household_products")).toBe(0);
+    await expect(insert(annaHome)).rejects.toThrow("row-level security");
+    await db.query("update household_products set name = 'x'");
+    await db.query("delete from household_products");
+
+    await as(ANNA);
+    expect(await one("select name as v from household_products")).toBe("Mjölk");
+  });
+
+  it("are closed to signed-out visitors", async () => {
+    await as(null);
+    await expect(count("household_products")).rejects.toThrow("permission denied");
+  });
+});
