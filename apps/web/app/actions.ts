@@ -3,7 +3,7 @@
 import { isValidBarcode } from "@healthnut/domain";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { parseAmount, parseNewItem } from "../lib/item-input";
+import { parseAmount, parseEdit, parseNewItem } from "../lib/item-input";
 import { remember } from "../lib/remembered";
 import { createClient } from "../lib/supabase";
 
@@ -100,6 +100,46 @@ export async function removeFromItem(form: FormData) {
     p_type: type,
   });
   if (error) redirect(error.message.includes("insufficient_quantity") ? "/?error=tooMuch" : "/?error=save");
+  revalidatePath("/");
+  redirect("/");
+}
+
+/** Corrects a lot. A changed quantity is recorded in the history. */
+export async function updateItem(form: FormData) {
+  const itemId = String(form.get("itemId") ?? "");
+  const back = `/item/${encodeURIComponent(itemId)}`;
+  const edit = parseEdit(form);
+  if (!edit) redirect(`${back}?error=invalid`);
+
+  const supabase = await createClient();
+  const current = await supabase
+    .from("inventory_items")
+    .select("quantity, ingredient_id")
+    .eq("id", itemId)
+    .single();
+  if (current.error) redirect(`${back}?error=save`);
+
+  const delta = Math.round((edit.quantity - Number(current.data.quantity)) * 1000) / 1000;
+  if (delta !== 0) {
+    const corrected = await supabase.rpc("record_inventory_change", {
+      p_item_id: itemId,
+      p_delta: delta,
+      p_type: "correction",
+    });
+    if (corrected.error) redirect(`${back}?error=save`);
+  }
+
+  const placed = await supabase
+    .from("inventory_items")
+    .update({ location: edit.location, best_before: edit.bestBefore })
+    .eq("id", itemId);
+  // Shared catalog names are protected by Row Level Security and stay unchanged.
+  const renamed = await supabase
+    .from("ingredients")
+    .update({ name: edit.name })
+    .eq("id", current.data.ingredient_id);
+  if (placed.error || renamed.error) redirect(`${back}?error=save`);
+
   revalidatePath("/");
   redirect("/");
 }

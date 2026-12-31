@@ -38,3 +38,16 @@ export function parseNewItem(form: FormData): NewItem | null {
 
   return { name, quantity: converted.amount, unit: stored, location, bestBefore: bestBefore || null };
 }
+
+/** Validates the edit form. Unlike a new item, the quantity may be zero. */
+export function parseEdit(form: FormData) {
+  const text = (key: string) => String(form.get(key) ?? "").trim();
+  const name = text("name");
+  const quantity = /^0([.,]0+)?$/.test(text("quantity")) ? 0 : parseAmount(text("quantity"));
+  const location = LOCATIONS.find((l) => l === text("location"));
+  const bestBefore = text("bestBefore");
+
+  if (!name || name.length > 200 || quantity === null || !location) return null;
+  if (bestBefore && !/^\d{4}-\d{2}-\d{2}$/.test(bestBefore)) return null;
+  return { name, quantity, location, bestBefore: bestBefore || null };
+}

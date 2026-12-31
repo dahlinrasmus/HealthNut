@@ -30,7 +30,9 @@
       "invalid": "Kontrollera att alla fält är rätt ifyllda.",
       "tooMuch": "Så mycket finns inte kvar.",
       "save": "Det gick inte att spara. Försök igen."
-    }
+    },
+    "search": "Sök i skafferiet",
+    "noMatch": "Inga varor matchar sökningen."
   },
   "locations": {
     "fridge": "Kylskåp",
@@ -69,5 +71,15 @@
     "protein": "protein (g)",
     "carbs": "kolhydrater (g)",
     "fat": "fett (g)"
+  },
+  "edit": {
+    "title": "Redigera",
+    "save": "Spara ändringar",
+    "nameHint": "Ett nytt namn gäller alla förpackningar av samma vara."
+  },
+  "expiry": {
+    "heading": "Går snart ut",
+    "bestBefore": "bäst före",
+    "passed": "datum passerat"
   }
 }
