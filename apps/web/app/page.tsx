@@ -20,9 +20,9 @@ const number = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 3 });
 const date = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "Europe/Stockholm" });
 const ERRORS = ["invalid", "tooMuch", "save"] as const;
 
-export default async function PantryPage({ searchParams }: { searchParams: Promise<{ error?: string; barcode?: string; q?: string }> }) {
-  const { error, barcode, q } = await searchParams;
-  if (typeof barcode === "string") return <Scanned barcode={barcode} />;
+export default async function PantryPage({ searchParams }: { searchParams: Promise<{ error?: string; barcode?: string; q?: string; from?: string }> }) {
+  const { error, barcode, q, from } = await searchParams;
+  if (typeof barcode === "string") return <Scanned barcode={barcode} fromSearch={from === "search"} />;
 
   const errorKey = ERRORS.find((e) => e === error);
   const supabase = await createClient();
@@ -86,7 +86,14 @@ export default async function PantryPage({ searchParams }: { searchParams: Promi
       })}
 
       <h2>{sv.pantry.add}</h2>
-      <AddForm />
+      <form action="/find" method="get">
+        <input name="q" type="search" minLength={2} required placeholder={sv.find.placeholder} aria-label={sv.find.placeholder} />
+        <button>{sv.find.title}</button>
+      </form>
+      <details>
+        <summary>{sv.find.manual}</summary>
+        <AddForm />
+      </details>
 
       {entries.length > 0 && (
         <details>

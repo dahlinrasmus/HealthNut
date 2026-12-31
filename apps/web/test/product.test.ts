@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parsePackageSize, toProduct } from "../lib/product";
+import { parsePackageSize, toProduct, toSearchHits } from "../lib/product";
 
 describe("parsePackageSize", () => {
   it.each([
@@ -39,5 +39,25 @@ describe("toProduct", () => {
   it("returns null without a name or product", () => {
     expect(toProduct({ status: 0 })).toBeNull();
     expect(toProduct({ product: { brands: "X" } })).toBeNull();
+  });
+});
+
+describe("toSearchHits", () => {
+  it("drops unusable results and lists those with calories first", () => {
+    const hits = toSearchHits({
+      products: [
+        { code: "4006381333931", product_name: "Utan kalorier" },
+        { code: "73513537", product_name: "Med kalorier", nutriments: { "energy-kcal_100g": 40 } },
+        { code: "123", product_name: "Ogiltig kod" },
+        { code: "036000291452" },
+        null,
+      ],
+    });
+    expect(hits.map((hit) => hit.name)).toEqual(["Med kalorier", "Utan kalorier"]);
+  });
+
+  it("handles an unexpected response", () => {
+    expect(toSearchHits({})).toEqual([]);
+    expect(toSearchHits(null)).toEqual([]);
   });
 });

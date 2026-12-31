@@ -9,14 +9,15 @@ interface Props {
   location?: Location;
   /** Set after a scan. */
   barcode?: string;
+  source?: "barcode" | "manual";
 }
 
-export function AddForm({ name = "", quantity = "", unit = "st", location = "pantry", barcode }: Props) {
+export function AddForm({ name = "", quantity = "", unit = "st", location = "pantry", barcode, source = "barcode" }: Props) {
   return (
     <form action={addItem}>
       {barcode && (
         <>
-          <input type="hidden" name="source" value="barcode" />
+          <input type="hidden" name="source" value={source} />
           <input type="hidden" name="barcode" value={barcode} />
         </>
       )}

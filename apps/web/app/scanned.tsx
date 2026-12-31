@@ -9,7 +9,7 @@ import { AddForm } from "./add-form";
 const number = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 1 });
 
 /** The confirmation step after a scan. Nothing is saved until the form is sent. */
-export async function Scanned({ barcode }: { barcode: string }) {
+export async function Scanned({ barcode, fromSearch }: { barcode: string; fromSearch: boolean }) {
   const code = barcode.trim();
   const valid = isValidBarcode(code);
   // The household's own earlier answer wins over the public database.
@@ -22,7 +22,7 @@ export async function Scanned({ barcode }: { barcode: string }) {
 
   return (
     <main>
-      <p><Link href="/scan">← {sv.scan.again}</Link></p>
+      <p><Link href={fromSearch ? "/" : "/scan"}>← {fromSearch ? sv.scan.back : sv.scan.again}</Link></p>
       <h1>{sv.scan.confirm}</h1>
       {!valid && <p className="error" role="alert">{sv.scan.invalid}</p>}
       {lookup?.status === "notFound" && <p role="status">{sv.scan.notFound}</p>}
@@ -45,6 +45,7 @@ export async function Scanned({ barcode }: { barcode: string }) {
             unit={baseUnit}
             location={known?.location ?? "pantry"}
             barcode={code}
+            source={fromSearch ? "manual" : "barcode"}
           />
         </>
       )}
