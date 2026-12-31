@@ -44,7 +44,7 @@ export default async function FindPage({ searchParams }: { searchParams: Promise
           .limit(10),
         searchProducts(query),
       ])
-    : [null, []];
+    : [null, { hits: [] }];
 
   const own: Row[] = (saved?.data ?? []).map((p) => ({
     code: p.barcode as string,
@@ -53,7 +53,7 @@ export default async function FindPage({ searchParams }: { searchParams: Promise
     unit: p.unit as string,
     kcal: (p.nutrition_per_100 as { kcal?: number } | null)?.kcal,
   }));
-  const others: Row[] = (found === "failed" ? [] : found)
+  const others: Row[] = ("error" in found ? [] : found.hits)
     .filter((hit) => !own.some((row) => row.code === hit.code))
     .map((hit) => ({
       code: hit.code,
@@ -85,8 +85,12 @@ export default async function FindPage({ searchParams }: { searchParams: Promise
           <p><small>{sv.scan.attribution}</small></p>
         </section>
       )}
-      {found === "failed" && <p className="error" role="alert">{sv.find.failed}</p>}
-      {searching && found !== "failed" && own.length + others.length === 0 && <p>{sv.find.none}</p>}
+      {"error" in found && (
+        <p className="error" role="alert">
+          {sv.find.failed} ({sv.login.errorCode}: {found.error})
+        </p>
+      )}
+      {searching && !("error" in found) && own.length + others.length === 0 && <p>{sv.find.none}</p>}
       {searching && <p><Link href="/">{sv.find.manual}</Link></p>}
     </main>
   );

@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Product search now uses Search-a-licious; the legacy endpoint was failing
 - Added product search by name and brand
 - Added editing, search, best-before warnings and a compact pantry list
 - Scanned products are remembered per household, including nutrition (needs a new migration)

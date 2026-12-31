@@ -38,7 +38,9 @@ export function toProduct(response: unknown): Product | null {
 
   const title = text(product.product_name_sv) || text(product.product_name);
   if (!title) return null;
-  const brand = text(product.brands).split(",")[0]?.trim() ?? "";
+  // The product API gives brands as text, the search service as a list.
+  const brands = Array.isArray(product.brands) ? product.brands[0] : text(product.brands).split(",")[0];
+  const brand = text(brands);
   const name = brand && !title.toLowerCase().includes(brand.toLowerCase()) ? `${brand} ${title}` : title;
 
   const amount = amountOf(product.product_quantity);
@@ -85,42 +87,55 @@ export interface SearchHit extends Product {
 
 /** Keeps results with a valid barcode and a name; those with calories come first. */
 export function toSearchHits(response: unknown): SearchHit[] {
-  const products = (response as { products?: unknown } | null)?.products;
-  if (!Array.isArray(products)) return [];
-  const hits = products.flatMap((raw) => {
+  const hits = (response as { hits?: unknown } | null)?.hits;
+  if (!Array.isArray(hits)) return [];
+  const usable = hits.flatMap((raw) => {
     const code = text((raw as Json | null)?.code);
     const product = toProduct({ product: raw });
     return product && isValidBarcode(code) ? [{ code, ...product }] : [];
   });
   const rank = (hit: SearchHit) => (hit.per100.kcal === undefined ? 1 : 0);
-  return hits.sort((a, b) => rank(a) - rank(b));
+  return usable.sort((a, b) => rank(a) - rank(b));
+}
+
+/** The search service reads Lucene syntax, so operators are removed from user text. */
+export function searchTerms(query: string): string {
+  return query
+    .replace(/[+\-!(){}[\]^"~*?:\\/&|<>=]/g, " ")
+    .replace(/\b(AND|OR|NOT)\b/g, (word) => word.toLowerCase())
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export type SearchResult = { hits: SearchHit[] } | { error: string };
+
+async function runSearch(q: string): Promise<SearchResult> {
+  const params = new URLSearchParams({ q, langs: "sv,en", page_size: "20" });
+  try {
+    const response = await fetch(`https://search.openfoodfacts.org/search?${params}`, {
+      headers: HEADERS,
+      signal: AbortSignal.timeout(8000),
+      next: { revalidate: 86400 },
+    });
+    if (!response.ok) {
+      console.error("product search failed", response.status);
+      return { error: String(response.status) };
+    }
+    return { hits: toSearchHits(await response.json()) };
+  } catch (error) {
+    console.error("product search failed", error);
+    return { error: "timeout" };
+  }
 }
 
 /**
- * Text search among products sold in Sweden. Open Food Facts allows only about
- * ten searches a minute, so call this on submit, never while the user types.
+ * Text search, preferring products sold in Sweden and widening to all countries
+ * if that gives nothing. Call on submit only, never while the user types.
  */
-export async function searchProducts(query: string): Promise<SearchHit[] | "failed"> {
-  const params = new URLSearchParams({
-    search_terms: query,
-    search_simple: "1",
-    action: "process",
-    json: "1",
-    page_size: "20",
-    tagtype_0: "countries",
-    tag_contains_0: "contains",
-    tag_0: "sweden",
-    fields: `code,${FIELDS}`,
-  });
-  try {
-    const response = await fetch(`https://world.openfoodfacts.org/cgi/search.pl?${params}`, {
-      headers: HEADERS,
-      signal: AbortSignal.timeout(10000),
-      next: { revalidate: 86400 },
-    });
-    return response.ok ? toSearchHits(await response.json()) : "failed";
-  } catch (error) {
-    console.error("product search failed", error);
-    return "failed";
-  }
+export async function searchProducts(query: string): Promise<SearchResult> {
+  const terms = searchTerms(query);
+  if (!terms) return { hits: [] };
+  const swedish = await runSearch(`${terms} countries:"en:sweden"`);
+  if ("hits" in swedish && swedish.hits.length > 0) return swedish;
+  return runSearch(terms);
 }
