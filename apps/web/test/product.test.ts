@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parsePackageSize, toProduct, toSearchHits } from "../lib/product";
+import { parsePackageSize, searchTerms, toProduct, toSearchHits } from "../lib/product";
 
 describe("parsePackageSize", () => {
   it.each([
@@ -45,7 +45,7 @@ describe("toProduct", () => {
 describe("toSearchHits", () => {
   it("drops unusable results and lists those with calories first", () => {
     const hits = toSearchHits({
-      products: [
+      hits: [
         { code: "4006381333931", product_name: "Utan kalorier" },
         { code: "73513537", product_name: "Med kalorier", nutriments: { "energy-kcal_100g": 40 } },
         { code: "123", product_name: "Ogiltig kod" },
@@ -59,5 +59,17 @@ describe("toSearchHits", () => {
   it("handles an unexpected response", () => {
     expect(toSearchHits({})).toEqual([]);
     expect(toSearchHits(null)).toEqual([]);
+  });
+});
+
+describe("search input and hits", () => {
+  it("removes query operators", () => {
+    expect(searchTerms('mjölk: "3%" (eko) OR countries:x')).toBe("mjölk 3% eko or countries x");
+    expect(searchTerms("+-()")).toBe("");
+  });
+
+  it("reads brands given as a list", () => {
+    expect(toProduct({ product: { product_name: "Mellanmjölk", brands: ["Skånemejerier"] } })?.name)
+      .toBe("Skånemejerier Mellanmjölk");
   });
 });
