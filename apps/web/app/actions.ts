@@ -36,6 +36,7 @@ export async function signOut() {
 
 export async function addItem(form: FormData) {
   const item = parseNewItem(form);
+  const source = form.get("source") === "barcode" ? "barcode" : "manual";
   if (!item) redirect("/?error=invalid");
 
   const supabase = await createClient();
@@ -67,11 +68,13 @@ export async function addItem(form: FormData) {
     p_quantity: item.quantity,
     p_unit: item.unit,
     p_location: item.location,
+    p_source: source,
     p_best_before: item.bestBefore,
   });
   if (added.error) redirect("/?error=save");
   revalidatePath("/");
-  redirect("/");
+  // Back to the camera, so a bag of groceries can be scanned in one go.
+  redirect(source === "barcode" ? "/scan?added=1" : "/");
 }
 
 /** Removes some or all of a lot, as used up or thrown away. */

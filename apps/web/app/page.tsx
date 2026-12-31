@@ -1,7 +1,10 @@
+import Link from "next/link";
 import sv from "../messages/sv.json";
 import { LOCATIONS, type Location } from "../lib/item-input";
 import { createClient } from "../lib/supabase";
-import { addItem, removeFromItem, signOut } from "./actions";
+import { removeFromItem, signOut } from "./actions";
+import { AddForm } from "./add-form";
+import { Scanned } from "./scanned";
 
 interface Item {
   id: string;
@@ -24,8 +27,10 @@ const number = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 3 });
 const date = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "Europe/Stockholm" });
 const ERRORS = ["invalid", "tooMuch", "save"] as const;
 
-export default async function PantryPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function PantryPage({ searchParams }: { searchParams: Promise<{ error?: string; barcode?: string }> }) {
+  const { error, barcode } = await searchParams;
+  if (typeof barcode === "string") return <Scanned barcode={barcode} />;
+
   const errorKey = ERRORS.find((e) => e === error);
   const supabase = await createClient();
 
@@ -51,6 +56,8 @@ export default async function PantryPage({ searchParams }: { searchParams: Promi
     <main>
       <h1>{sv.pantry.title}</h1>
       {errorKey && <p className="error" role="alert">{sv.pantry.errors[errorKey]}</p>}
+
+      <p><Link className="button" href="/scan">{sv.scan.title}</Link></p>
 
       {rows.length === 0 && <p>{sv.pantry.empty}</p>}
       {LOCATIONS.map((location) => {
@@ -81,35 +88,7 @@ export default async function PantryPage({ searchParams }: { searchParams: Promi
       })}
 
       <h2>{sv.pantry.add}</h2>
-      <form action={addItem}>
-        <label>
-          {sv.pantry.name}
-          <input name="name" maxLength={200} required />
-        </label>
-        <div className="row">
-          <label>
-            {sv.pantry.quantity}
-            <input name="quantity" inputMode="decimal" required />
-          </label>
-          <label>
-            {sv.pantry.unit}
-            <select name="unit" defaultValue="st">
-              {["st", "g", "kg", "ml", "dl", "l"].map((unit) => <option key={unit}>{unit}</option>)}
-            </select>
-          </label>
-        </div>
-        <label>
-          {sv.pantry.location}
-          <select name="location" defaultValue="pantry">
-            {LOCATIONS.map((l) => <option key={l} value={l}>{sv.locations[l]}</option>)}
-          </select>
-        </label>
-        <label>
-          {sv.pantry.bestBefore}
-          <input name="bestBefore" type="date" />
-        </label>
-        <button>{sv.pantry.save}</button>
-      </form>
+      <AddForm />
 
       {entries.length > 0 && (
         <details>

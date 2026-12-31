@@ -32,7 +32,11 @@
       "save": "Det gick inte att spara. Försök igen."
     }
   },
-  "locations": { "fridge": "Kylskåp", "freezer": "Frys", "pantry": "Skafferi" },
+  "locations": {
+    "fridge": "Kylskåp",
+    "freezer": "Frys",
+    "pantry": "Skafferi"
+  },
   "types": {
     "added": "Tillagd",
     "consumed": "Förbrukad",
@@ -40,5 +44,29 @@
     "cooked": "Lagad",
     "leftover": "Rest",
     "correction": "Justerad"
+  },
+  "scan": {
+    "title": "Skanna streckkod",
+    "back": "Till skafferiet",
+    "start": "Starta kameran",
+    "hint": "Håll streckkoden vågrätt framför kameran.",
+    "cameraFailed": "Kameran kunde inte startas. Tillåt kameran i webbläsaren eller skriv in koden.",
+    "manual": "Eller skriv in koden",
+    "search": "Sök",
+    "again": "Skanna igen",
+    "confirm": "Kontrollera och lägg till",
+    "code": "Streckkod",
+    "invalid": "Koden stämmer inte. Skanna igen eller kontrollera siffrorna.",
+    "notFound": "Produkten hittades inte. Fyll i uppgifterna själv.",
+    "failed": "Det gick inte att söka just nu. Fyll i uppgifterna själv eller försök igen.",
+    "per100": "Per 100",
+    "attribution": "Uppgifter från Open Food Facts (ODbL). Kontrollera mot förpackningen.",
+    "added": "Varan lades till. Skanna nästa."
+  },
+  "nutrients": {
+    "kcal": "kcal",
+    "protein": "protein (g)",
+    "carbs": "kolhydrater (g)",
+    "fat": "fett (g)"
   }
 }

@@ -3,7 +3,7 @@
 All-in-one food app: pantry, receipts, recipes, nutrition and meal planning.
 The UI is Swedish first; code and documentation are English.
 
-**Status:** project foundation. Sign-in and a basic pantry: add, use up, throw away, history. Not yet verified against a live Supabase project.
+**Status:** project foundation. Sign-in and a basic pantry: add (by hand or barcode), use up, throw away, history. Not yet verified against a live Supabase project.
 
 ## Getting started
 

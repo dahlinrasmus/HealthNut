@@ -4,17 +4,20 @@
 - Project foundation: workspace, Next.js shell, CI, unit conversion
 - First migration: households, pantry model, access tests
 - Sign-in; add items, use up or throw away, history
+- Barcode scanning with Open Food Facts lookup
 
 ## Next
 1. Deploy and verify against the live Supabase project
 2. Edit items (location, best-before)
-3. Barcode scanning
+3. Remember each household's corrections per barcode
 
 ## Later
 Receipt scanning, recipes and nutrition, food log, meal planning, shopping list, productization.
 A receipt-reading prototype can run in parallel once sample receipts exist.
 
 ## Known issues
+- Scanned product names are stored as ingredient names; separate `products` and `barcodes` tables are still to come.
+- Open Food Facts lookups share the server's rate limit (100 per minute).
 - Two simultaneous adds can create the same ingredient twice.
 - Deleting the last member of a household leaves its data behind; needed before account deletion ships.
 - Database tests use a stand-in for Supabase auth; verify once against the real project.
