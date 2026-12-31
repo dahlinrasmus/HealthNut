@@ -1,14 +1,20 @@
 # Database
 
-Not implemented yet. This is the planned design for the first migrations.
+Schema lives in `supabase/migrations`. Access tests are in `packages/db` and run on
+PGlite (in-process Postgres) with a small stand-in for Supabase's `auth` schema.
 
 | Table | Purpose |
 | --- | --- |
 | `profiles`, `households`, `household_members` | People and shared ownership |
-| `ingredients`, `ingredient_names` | What a food is, with density and piece weight |
-| `products`, `barcodes` | What you buy |
+| `ingredients` | What a food is; `household_id` null means shared catalog |
 | `inventory_items` | One lot: amount left, unit, location, dates |
 | `inventory_transactions` | Append-only history with type, source and actor |
 
-Rules: household tables carry `household_id` and use Row Level Security. One database
-function writes a transaction and updates the lot atomically. Amounts are `numeric`.
+Rules:
+
+- Row Level Security is on for every table. `anon` has no access.
+- Quantity changes only through `add_inventory_item` and `record_inventory_change`,
+  which write the history in the same transaction and never let stock go negative.
+- New users automatically get a personal household.
+
+Planned: `ingredient_names` (locales), `products`, `barcodes`.
