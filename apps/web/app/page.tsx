@@ -1,19 +1,12 @@
+import { expiryOf } from "@healthnut/domain";
 import Link from "next/link";
 import sv from "../messages/sv.json";
-import { LOCATIONS, type Location } from "../lib/item-input";
+import { LOCATIONS } from "../lib/item-input";
 import { createClient } from "../lib/supabase";
-import { removeFromItem, signOut } from "./actions";
+import { signOut } from "./actions";
 import { AddForm } from "./add-form";
+import { ItemRow, type Item } from "./item-row";
 import { Scanned } from "./scanned";
-
-interface Item {
-  id: string;
-  quantity: number;
-  unit: string;
-  location: Location;
-  best_before: string | null;
-  ingredients: { name: string } | null;
-}
 
 interface Entry {
   id: string;
@@ -27,8 +20,8 @@ const number = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 3 });
 const date = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "Europe/Stockholm" });
 const ERRORS = ["invalid", "tooMuch", "save"] as const;
 
-export default async function PantryPage({ searchParams }: { searchParams: Promise<{ error?: string; barcode?: string }> }) {
-  const { error, barcode } = await searchParams;
+export default async function PantryPage({ searchParams }: { searchParams: Promise<{ error?: string; barcode?: string; q?: string }> }) {
+  const { error, barcode, q } = await searchParams;
   if (typeof barcode === "string") return <Scanned barcode={barcode} />;
 
   const errorKey = ERRORS.find((e) => e === error);
@@ -49,7 +42,13 @@ export default async function PantryPage({ searchParams }: { searchParams: Promi
   if (items.error) throw new Error(items.error.message);
   if (history.error) throw new Error(history.error.message);
 
-  const rows = items.data as unknown as Item[];
+  const all = items.data as unknown as Item[];
+  const query = typeof q === "string" ? q.trim() : "";
+  const wanted = query.toLocaleLowerCase("sv");
+  const rows = all.filter((item) => item.ingredients?.name.toLocaleLowerCase("sv").includes(wanted));
+  // en-CA formats as YYYY-MM-DD.
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Stockholm" }).format(new Date());
+  const urgent = rows.filter((item) => ["passed", "soon"].includes(expiryOf(item.best_before, today)));
   const entries = history.data as unknown as Entry[];
 
   return (
@@ -59,30 +58,29 @@ export default async function PantryPage({ searchParams }: { searchParams: Promi
 
       <p><Link className="button" href="/scan">{sv.scan.title}</Link></p>
 
-      {rows.length === 0 && <p>{sv.pantry.empty}</p>}
+      {all.length > 0 && (
+        <form action="/" method="get" role="search">
+          <input name="q" type="search" defaultValue={query} placeholder={sv.pantry.search} aria-label={sv.pantry.search} />
+        </form>
+      )}
+
+      {all.length === 0 && <p>{sv.pantry.empty}</p>}
+      {all.length > 0 && rows.length === 0 && <p>{sv.pantry.noMatch}</p>}
+
+      {urgent.length > 0 && (
+        <section>
+          <h2>{sv.expiry.heading}</h2>
+          <ul>{urgent.map((item) => <ItemRow key={item.id} item={item} today={today} />)}</ul>
+        </section>
+      )}
+
       {LOCATIONS.map((location) => {
-        const here = rows.filter((item) => item.location === location);
+        const here = rows.filter((item) => item.location === location && !urgent.includes(item));
         if (here.length === 0) return null;
         return (
           <section key={location}>
             <h2>{sv.locations[location]}</h2>
-            <ul>
-              {here.map((item) => (
-                <li key={item.id}>
-                  <strong>{item.ingredients?.name}</strong> {number.format(item.quantity)} {item.unit}
-                  {item.best_before && <div>{sv.pantry.bestBefore.replace(" (valfritt)", "")}: {item.best_before}</div>}
-                  <form action={removeFromItem}>
-                    <input type="hidden" name="itemId" value={item.id} />
-                    <input type="hidden" name="remaining" value={String(item.quantity)} />
-                    <input name="amount" inputMode="decimal" placeholder={sv.pantry.amount} aria-label={sv.pantry.amount} />
-                    <div className="row">
-                      <button name="intent" value="consumed">{sv.pantry.consumed}</button>
-                      <button name="intent" value="discarded">{sv.pantry.discarded}</button>
-                    </div>
-                  </form>
-                </li>
-              ))}
-            </ul>
+            <ul>{here.map((item) => <ItemRow key={item.id} item={item} today={today} />)}</ul>
           </section>
         );
       })}

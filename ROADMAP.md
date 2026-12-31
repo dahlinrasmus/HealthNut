@@ -6,6 +6,7 @@
 - Sign-in; add items, use up or throw away, history
 - Barcode scanning with Open Food Facts lookup
 - Remembered name, amount, location and nutrition per barcode
+- Editing with recorded corrections, search, best-before warnings
 
 ## Next
 1. Deploy and verify against the live Supabase project
