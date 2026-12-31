@@ -126,3 +126,23 @@ describe("remembered products", () => {
     await expect(count("household_products")).rejects.toThrow("permission denied");
   });
 });
+
+describe("ingredient nutrition", () => {
+  const insert = (household: string, ingredient: string) =>
+    db.query(
+      `insert into ingredient_nutrition (household_id, ingredient_id, per_100, per_unit, source, source_ref)
+       values ($1, $2, '{"kcal": 364}', 'g', 'livsmedelsverket', '1')`,
+      [household, ingredient],
+    );
+
+  it("is private and cannot point at another household's ingredient", async () => {
+    await as(ANNA);
+    await insert(annaHome, flour);
+
+    await as(BERT);
+    expect(await count("ingredient_nutrition")).toBe(0);
+    const bertHome = await one<string>("select id as v from households");
+    await expect(insert(annaHome, flour)).rejects.toThrow("row-level security");
+    await expect(insert(bertHome, flour)).rejects.toThrow("row-level security");
+  });
+});

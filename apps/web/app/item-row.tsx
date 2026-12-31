@@ -6,6 +6,9 @@ import { removeFromItem } from "./actions";
 
 export interface Item {
   id: string;
+  ingredient_id: string;
+  kcal?: number;
+  kcalUnit?: string;
   quantity: number;
   unit: string;
   location: Location;
@@ -29,6 +32,9 @@ export function ItemRow({ item, today }: { item: Item; today: string }) {
               {" · "}
               {expiry === "passed" ? sv.expiry.passed : sv.expiry.bestBefore} {item.best_before}
             </span>
+          )}
+          {item.kcal !== undefined && (
+            <small>{` · ${number.format(item.kcal)} kcal/100 ${item.kcalUnit}`}</small>
           )}
         </summary>
         <form action={removeFromItem}>

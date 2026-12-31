@@ -5,6 +5,7 @@ import { LOCATIONS } from "../lib/item-input";
 import { createClient } from "../lib/supabase";
 import { signOut } from "./actions";
 import { AddForm } from "./add-form";
+import { BasicFood } from "./basic-food";
 import { ItemRow, type Item } from "./item-row";
 import { Scanned } from "./scanned";
 
@@ -20,17 +21,18 @@ const number = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 3 });
 const date = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeZone: "Europe/Stockholm" });
 const ERRORS = ["invalid", "tooMuch", "save"] as const;
 
-export default async function PantryPage({ searchParams }: { searchParams: Promise<{ error?: string; barcode?: string; q?: string; from?: string }> }) {
-  const { error, barcode, q, from } = await searchParams;
+export default async function PantryPage({ searchParams }: { searchParams: Promise<{ error?: string; barcode?: string; q?: string; from?: string; food?: string }> }) {
+  const { error, barcode, q, from, food } = await searchParams;
+  if (typeof food === "string" && /^\d{1,9}$/.test(food)) return <BasicFood foodNumber={Number(food)} />;
   if (typeof barcode === "string") return <Scanned barcode={barcode} fromSearch={from === "search"} />;
 
   const errorKey = ERRORS.find((e) => e === error);
   const supabase = await createClient();
 
-  const [items, history] = await Promise.all([
+  const [items, history, nutrition] = await Promise.all([
     supabase
       .from("inventory_items")
-      .select("id, quantity, unit, location, best_before, ingredients(name)")
+      .select("id, ingredient_id, quantity, unit, location, best_before, ingredients(name)")
       .gt("quantity", 0)
       .order("best_before", { nullsFirst: false }),
     supabase
@@ -38,11 +40,20 @@ export default async function PantryPage({ searchParams }: { searchParams: Promi
       .select("id, delta, type, created_at, inventory_items(unit, ingredients(name))")
       .order("created_at", { ascending: false })
       .limit(20),
+    supabase.from("ingredient_nutrition").select("ingredient_id, per_100, per_unit"),
   ]);
   if (items.error) throw new Error(items.error.message);
   if (history.error) throw new Error(history.error.message);
 
-  const all = items.data as unknown as Item[];
+  // Calories are extra information, so the pantry still shows if they cannot be read.
+  if (nutrition.error) console.error("reading nutrition failed", nutrition.error.message);
+  const energy = new Map(
+    (nutrition.data ?? []).map((n) => [n.ingredient_id as string, n as { per_100: { kcal?: number }; per_unit: string }]),
+  );
+  const all = (items.data as unknown as Item[]).map((item) => {
+    const known = energy.get(item.ingredient_id);
+    return known?.per_100.kcal === undefined ? item : { ...item, kcal: known.per_100.kcal, kcalUnit: known.per_unit };
+  });
   const query = typeof q === "string" ? q.trim() : "";
   const wanted = query.toLocaleLowerCase("sv");
   const rows = all.filter((item) => item.ingredients?.name.toLocaleLowerCase("sv").includes(wanted));

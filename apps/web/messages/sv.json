@@ -90,5 +90,11 @@
     "failed": "Sökningen är upptagen eller otillgänglig. Vänta en minut och försök igen.",
     "none": "Inga träffar. Prova färre ord.",
     "manual": "Skriv in själv (utan kalorier)"
+  },
+  "food": {
+    "heading": "Basvaror",
+    "source": "Källa: Livsmedelsverkets livsmedelsdatabas (CC BY 4.0).",
+    "attribution": "Källa: Livsmedelsverkets livsmedelsdatabas (CC BY 4.0), version",
+    "failed": "Livsmedelsverkets databas kunde inte nås just nu."
   }
 }

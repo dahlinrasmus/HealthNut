@@ -8,15 +8,15 @@
 - Remembered name, amount, location and nutrition per barcode
 - Editing with recorded corrections, search, best-before warnings
 - Product search by name and brand
+- Generic foods from Livsmedelsverket; calories shown in the pantry
 
 ## Next
 1. Deploy and verify against the live Supabase project
 2. Edit items (location, best-before)
-3. Link pantry lots to their barcode, so nutrition can be used in recipes and the food log
+3. Recipes with calculated nutrition
 
 ## Later
 - Daily push notification about items about to expire, with a recipe suggestion (much later)
-- Generic foods (flour, potatoes) with nutrition from Livsmedelsverket
 Receipt scanning, recipes and nutrition, food log, meal planning, shopping list, productization.
 A receipt-reading prototype can run in parallel once sample receipts exist.
 
