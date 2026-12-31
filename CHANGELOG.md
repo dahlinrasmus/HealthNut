@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added barcode scanning and manual code entry with Open Food Facts lookup
 - Added pnpm workspace with `apps/web` (Next.js) and `packages/domain`
 - Added unit conversion with Swedish kitchen units and tests
 - Added CI running typecheck, lint, tests and build
