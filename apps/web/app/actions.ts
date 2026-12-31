@@ -1,0 +1,88 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { parseAmount, parseNewItem } from "../lib/item-input";
+import { createClient } from "../lib/supabase";
+
+export async function signIn(form: FormData) {
+  const supabase = await createClient();
+  const email = String(form.get("email") ?? "");
+  const password = String(form.get("password") ?? "");
+
+  if (form.get("intent") === "signup") {
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    if (error) redirect("/login?message=signupFailed");
+    if (!data.session) redirect("/login?message=confirmEmail");
+  } else {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) redirect("/login?message=signInFailed");
+  }
+  redirect("/");
+}
+
+export async function signOut() {
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  redirect("/login");
+}
+
+export async function addItem(form: FormData) {
+  const item = parseNewItem(form);
+  if (!item) redirect("/?error=invalid");
+
+  const supabase = await createClient();
+  // One household per user for now; choosing one comes with invitations.
+  const household = await supabase.from("households").select("id").order("created_at").limit(1).single();
+  if (household.error) redirect("/?error=save");
+  const householdId: string = household.data.id;
+
+  const existing = await supabase.from("ingredients").select("id, name");
+  if (existing.error) redirect("/?error=save");
+  const wanted = item.name.toLocaleLowerCase("sv");
+  let ingredientId: string | undefined = existing.data.find(
+    (row) => String(row.name).toLocaleLowerCase("sv") === wanted,
+  )?.id;
+
+  if (!ingredientId) {
+    const created = await supabase
+      .from("ingredients")
+      .insert({ household_id: householdId, name: item.name })
+      .select("id")
+      .single();
+    if (created.error) redirect("/?error=save");
+    ingredientId = created.data.id as string;
+  }
+
+  const added = await supabase.rpc("add_inventory_item", {
+    p_household_id: householdId,
+    p_ingredient_id: ingredientId,
+    p_quantity: item.quantity,
+    p_unit: item.unit,
+    p_location: item.location,
+    p_best_before: item.bestBefore,
+  });
+  if (added.error) redirect("/?error=save");
+  revalidatePath("/");
+  redirect("/");
+}
+
+/** Removes some or all of a lot, as used up or thrown away. */
+export async function removeFromItem(form: FormData) {
+  const itemId = String(form.get("itemId") ?? "");
+  const type = form.get("intent") === "discarded" ? "discarded" : "consumed";
+  const typed = String(form.get("amount") ?? "").trim();
+  // An empty amount means everything that is left.
+  const amount = typed ? parseAmount(typed) : parseAmount(String(form.get("remaining") ?? ""));
+  if (amount === null) redirect("/?error=invalid");
+
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("record_inventory_change", {
+    p_item_id: itemId,
+    p_delta: -amount,
+    p_type: type,
+  });
+  if (error) redirect(error.message.includes("insufficient_quantity") ? "/?error=tooMuch" : "/?error=save");
+  revalidatePath("/");
+  redirect("/");
+}

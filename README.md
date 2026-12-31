@@ -3,7 +3,7 @@
 All-in-one food app: pantry, receipts, recipes, nutrition and meal planning.
 The UI is Swedish first; code and documentation are English.
 
-**Status:** project foundation. Database schema for households and pantry; no sign-in or pantry screens yet.
+**Status:** project foundation. Sign-in and a basic pantry: add, use up, throw away, history. Not yet verified against a live Supabase project.
 
 ## Getting started
 
@@ -17,6 +17,11 @@ pnpm typecheck
 pnpm lint
 pnpm build
 ```
+
+## Configuration
+
+Copy `apps/web/.env.example` to `apps/web/.env.local` (or set the same variables in Vercel)
+and apply `supabase/migrations` to your Supabase project.
 
 ## Layout
 

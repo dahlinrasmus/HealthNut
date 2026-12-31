@@ -1,7 +1,43 @@
 {
   "appName": "HealthNut",
+  "login": {
+    "title": "Logga in",
+    "email": "E-post",
+    "password": "Lösenord (minst 8 tecken)",
+    "signIn": "Logga in",
+    "signUp": "Skapa konto",
+    "signInFailed": "Det gick inte att logga in. Kontrollera e-post och lösenord.",
+    "signupFailed": "Det gick inte att skapa kontot.",
+    "confirmEmail": "Bekräfta din e-postadress via mejlet vi skickade och logga sedan in här."
+  },
   "pantry": {
     "title": "Mitt skafferi",
-    "empty": "Skafferiet är tomt. Snart kan du lägga till varor här."
+    "empty": "Här finns inget än.",
+    "add": "Lägg till vara",
+    "name": "Vara",
+    "quantity": "Mängd",
+    "unit": "Enhet",
+    "location": "Plats",
+    "bestBefore": "Bäst före (valfritt)",
+    "save": "Lägg till",
+    "amount": "Mängd (tomt = allt)",
+    "consumed": "Förbrukad",
+    "discarded": "Slängd",
+    "history": "Historik",
+    "signOut": "Logga ut",
+    "errors": {
+      "invalid": "Kontrollera att alla fält är rätt ifyllda.",
+      "tooMuch": "Så mycket finns inte kvar.",
+      "save": "Det gick inte att spara. Försök igen."
+    }
+  },
+  "locations": { "fridge": "Kylskåp", "freezer": "Frys", "pantry": "Skafferi" },
+  "types": {
+    "added": "Tillagd",
+    "consumed": "Förbrukad",
+    "discarded": "Slängd",
+    "cooked": "Lagad",
+    "leftover": "Rest",
+    "correction": "Justerad"
   }
 }

@@ -4,4 +4,5 @@
 - Added pnpm workspace with `apps/web` (Next.js) and `packages/domain`
 - Added unit conversion with Swedish kitchen units and tests
 - Added CI running typecheck, lint, tests and build
+- Added email/password sign-in and the first pantry page
 - Added households and pantry schema with Row Level Security and access tests
