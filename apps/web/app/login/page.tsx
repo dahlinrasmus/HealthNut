@@ -3,14 +3,20 @@ import { signIn } from "../actions";
 
 const MESSAGES = ["signInFailed", "signupFailed", "confirmEmail"] as const;
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
-  const { message } = await searchParams;
+export default async function LoginPage({ searchParams }: { searchParams: Promise<{ message?: string; code?: string }> }) {
+  const { message, code } = await searchParams;
+  const errorCode = code && /^[a-z0-9_]{1,60}$/.test(code) ? code : null;
   const key = MESSAGES.find((m) => m === message);
 
   return (
     <main>
       <h1>{sv.login.title}</h1>
-      {key && <p role="status">{sv.login[key]}</p>}
+      {key && (
+        <p role="status">
+          {sv.login[key]}
+          {errorCode && ` (${sv.login.errorCode}: ${errorCode})`}
+        </p>
+      )}
       <form action={signIn}>
         <label>
           {sv.login.email}

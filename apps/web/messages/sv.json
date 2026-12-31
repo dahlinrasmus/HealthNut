@@ -6,6 +6,7 @@
     "password": "Lösenord (minst 8 tecken)",
     "signIn": "Logga in",
     "signUp": "Skapa konto",
+    "errorCode": "felkod",
     "signInFailed": "Det gick inte att logga in. Kontrollera e-post och lösenord.",
     "signupFailed": "Det gick inte att skapa kontot.",
     "confirmEmail": "Bekräfta din e-postadress via mejlet vi skickade och logga sedan in här."

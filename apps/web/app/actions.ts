@@ -5,6 +5,13 @@ import { redirect } from "next/navigation";
 import { parseAmount, parseNewItem } from "../lib/item-input";
 import { createClient } from "../lib/supabase";
 
+/** Logs the cause and shows its code, which is safe to display. */
+function authFailed(message: string, error: { code?: string | undefined; status?: number | undefined; message: string }): never {
+  console.error("auth failed", error.status, error.code, error.message);
+  const code = error.code ?? String(error.status ?? "unknown");
+  redirect(`/login?message=${message}&code=${encodeURIComponent(code)}`);
+}
+
 export async function signIn(form: FormData) {
   const supabase = await createClient();
   const email = String(form.get("email") ?? "");
@@ -12,11 +19,11 @@ export async function signIn(form: FormData) {
 
   if (form.get("intent") === "signup") {
     const { data, error } = await supabase.auth.signUp({ email, password });
-    if (error) redirect("/login?message=signupFailed");
+    if (error) authFailed("signupFailed", error);
     if (!data.session) redirect("/login?message=confirmEmail");
   } else {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) redirect("/login?message=signInFailed");
+    if (error) authFailed("signInFailed", error);
   }
   redirect("/");
 }
