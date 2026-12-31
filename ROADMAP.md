@@ -16,7 +16,6 @@ A receipt-reading prototype can run in parallel once sample receipts exist.
 
 ## Known issues
 - Two simultaneous adds can create the same ingredient twice.
-- Sign-up errors are shown generically.
 - Deleting the last member of a household leaves its data behind; needed before account deletion ships.
 - Database tests use a stand-in for Supabase auth; verify once against the real project.
 - UI text is read directly from `messages/sv.json`; add an i18n library before a second language.
