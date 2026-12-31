@@ -1,8 +1,10 @@
 "use server";
 
+import { isValidBarcode } from "@healthnut/domain";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { parseAmount, parseNewItem } from "../lib/item-input";
+import { remember } from "../lib/remembered";
 import { createClient } from "../lib/supabase";
 
 /** Logs the cause and shows its code, which is safe to display. */
@@ -72,6 +74,11 @@ export async function addItem(form: FormData) {
     p_best_before: item.bestBefore,
   });
   if (added.error) redirect("/?error=save");
+
+  const barcode = String(form.get("barcode") ?? "");
+  if (source === "barcode" && isValidBarcode(barcode)) {
+    await remember(supabase, householdId, barcode, item);
+  }
   revalidatePath("/");
   // Back to the camera, so a bag of groceries can be scanned in one go.
   redirect(source === "barcode" ? "/scan?added=1" : "/");

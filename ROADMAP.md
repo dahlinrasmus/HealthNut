@@ -5,11 +5,12 @@
 - First migration: households, pantry model, access tests
 - Sign-in; add items, use up or throw away, history
 - Barcode scanning with Open Food Facts lookup
+- Remembered name, amount, location and nutrition per barcode
 
 ## Next
 1. Deploy and verify against the live Supabase project
 2. Edit items (location, best-before)
-3. Remember each household's corrections per barcode
+3. Link pantry lots to their barcode, so nutrition can be used in recipes and the food log
 
 ## Later
 Receipt scanning, recipes and nutrition, food log, meal planning, shopping list, productization.

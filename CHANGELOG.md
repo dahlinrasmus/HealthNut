@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Scanned products are remembered per household, including nutrition (needs a new migration)
 - Added barcode scanning and manual code entry with Open Food Facts lookup
 - Added pnpm workspace with `apps/web` (Next.js) and `packages/domain`
 - Added unit conversion with Swedish kitchen units and tests
