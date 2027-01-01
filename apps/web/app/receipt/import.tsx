@@ -1,0 +1,74 @@
+"use client";
+
+import Link from "next/link";
+import { useActionState } from "react";
+import sv from "../../messages/sv.json";
+import { LOCATIONS } from "../../lib/item-input";
+import { addReceiptItems, readReceipt } from "./actions";
+import type { Receipt } from "@healthnut/domain";
+
+const UNITS = ["st", "g", "kg", "ml", "dl", "l"] as const;
+
+function Review({ receipt }: { receipt: Receipt }) {
+  const [state, save, saving] = useActionState(addReceiptItems, {});
+
+  if (state.added !== undefined) {
+    return (
+      <>
+        <p role="status">{sv.receipt.added}: {state.added}</p>
+        {state.failed!.length > 0 && (
+          <p className="error" role="alert">{sv.receipt.failedRows} {state.failed!.join(", ")}</p>
+        )}
+        <p><Link className="button" href="/">{sv.scan.back}</Link></p>
+      </>
+    );
+  }
+
+  return (
+    <form action={save}>
+      <p>{receipt.items.length} {sv.receipt.found} {receipt.date}</p>
+      <p className={receipt.matchesTotal ? undefined : "error"}>
+        {receipt.matchesTotal ? sv.receipt.matches : sv.receipt.mismatch}
+      </p>
+      <p><small>{sv.receipt.check}</small></p>
+      <input type="hidden" name="rows" value={receipt.items.length} />
+      <input type="hidden" name="date" value={receipt.date ?? ""} />
+      <ul>
+        {receipt.items.map((item, row) => (
+          <li key={row}>
+            <label className="check">
+              <input type="checkbox" name={`include-${row}`} defaultChecked={item.food} />
+              {sv.receipt.include}
+            </label>
+            <input name={`name-${row}`} defaultValue={item.name} maxLength={200} aria-label={sv.pantry.name} />
+            <div className="row">
+              <input name={`quantity-${row}`} inputMode="decimal" defaultValue={String(item.quantity)} aria-label={sv.pantry.quantity} />
+              <select name={`unit-${row}`} defaultValue={item.unit} aria-label={sv.pantry.unit}>
+                {UNITS.map((u) => <option key={u} value={u}>{u}</option>)}
+              </select>
+              <select name={`location-${row}`} defaultValue={item.location} aria-label={sv.pantry.location}>
+                {LOCATIONS.map((l) => <option key={l} value={l}>{sv.locations[l]}</option>)}
+              </select>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <button disabled={saving}>{sv.receipt.save}</button>
+    </form>
+  );
+}
+
+export function ReceiptImport() {
+  const [state, read, reading] = useActionState(readReceipt, {});
+
+  return (
+    <>
+      <form action={read}>
+        <input name="file" type="file" accept="application/pdf" required aria-label={sv.receipt.file} />
+        <button disabled={reading}>{reading ? sv.receipt.reading : sv.receipt.read}</button>
+      </form>
+      {state.error && <p className="error" role="alert">{sv.receipt.errors[state.error]}</p>}
+      {state.receipt && <Review key={JSON.stringify(state.receipt)} receipt={state.receipt} />}
+    </>
+  );
+}

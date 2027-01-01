@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added import of ICA and Willys PDF receipts, reviewed before anything is saved
 - Added a shopping list, including what a recipe is missing (needs a new migration)
 - The cooking preview shows recipe amount, deducted amount and what is left, and warns about repeated ingredients
 - Adding a recipe ingredient cannot be submitted twice by a double tap

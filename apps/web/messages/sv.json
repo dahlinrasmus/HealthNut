@@ -152,5 +152,24 @@
     "clear": "Rensa köpta",
     "addMissing": "Lägg det som saknas på inköpslistan",
     "failed": "Inköpslistan kunde inte läsas. Har den nya databasfilen körts?"
+  },
+  "receipt": {
+    "title": "Läs in kvitto",
+    "hint": "PDF-kvitton från ICA och Willys. Filen sparas inte.",
+    "file": "Välj kvitto (PDF)",
+    "read": "Läs av",
+    "reading": "Läser…",
+    "found": "rader lästa från kvittot",
+    "matches": "Raderna stämmer med kvittots totalsumma.",
+    "mismatch": "Raderna stämmer inte med totalsumman. Kontrollera att inget saknas.",
+    "check": "Kontrollera namn, mängd och plats. Platsen är en gissning. Inget sparas förrän du trycker på knappen.",
+    "include": "Lägg till",
+    "save": "Lägg till markerade",
+    "added": "Tillagda varor",
+    "failedRows": "Kunde inte läggas till:",
+    "errors": {
+      "file": "Filen kunde inte läsas. Välj ett PDF-kvitto under 4 MB.",
+      "unknown": "Kvittot kändes inte igen. Just nu stöds PDF-kvitton från ICA och Willys självscanning."
+    }
   }
 }
