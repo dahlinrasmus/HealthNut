@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { cookingPlan } from "../../lib/cooking";
 import { householdId, ingredientId } from "../../lib/household";
 import { parseMeasure, parseRecipe } from "../../lib/item-input";
 import { getFood } from "../../lib/livsmedel";
@@ -92,4 +93,23 @@ export async function removeLine(form: FormData) {
   if (error) redirect(`${back}?error=save`);
   revalidatePath(back);
   redirect(back);
+}
+
+export async function cookRecipe(form: FormData) {
+  const id = String(form.get("recipeId") ?? "");
+  const back = `/recipes/${encodeURIComponent(id)}`;
+  const supabase = await createClient();
+  // Planned again here, so the amounts come from the database and not the browser.
+  const plan = await cookingPlan(supabase, id);
+  if (!plan || plan.takes.length === 0) redirect(`${back}?error=save`);
+  const { error } = await supabase.rpc("cook_items", {
+    p_changes: plan.takes.map((take) => ({ item_id: take.lotId, amount: take.amount })),
+  });
+  if (error) {
+    console.error("cooking failed", error.message);
+    redirect(`${back}/cook?error=${encodeURIComponent(error.code)}`);
+  }
+  revalidatePath("/");
+  revalidatePath(back);
+  redirect(`${back}?cooked=1`);
 }

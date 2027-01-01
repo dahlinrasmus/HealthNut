@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Cooking a recipe takes the ingredients out of the pantry, soonest best-before first (needs a new migration)
 - Added fixed weights from USDA FoodData Central (CC0) for sugar, oils, rice, pasta, eggs, fruit, vegetables and more
 - Amounts in volume count for foods with a fixed weight per dl from Livsmedelsverket (read-only)
 - Added recipes with nutrition per serving and a pantry check (needs a new migration)
