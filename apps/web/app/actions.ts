@@ -3,6 +3,7 @@
 import { isValidBarcode } from "@healthnut/domain";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { householdId, ingredientId } from "../lib/household";
 import { parseAmount, parseEdit, parseNewItem } from "../lib/item-input";
 import { getFood } from "../lib/livsmedel";
 import { saveNutrition } from "../lib/nutrition";
@@ -44,31 +45,13 @@ export async function addItem(form: FormData) {
   if (!item) redirect("/?error=invalid");
 
   const supabase = await createClient();
-  // One household per user for now; choosing one comes with invitations.
-  const household = await supabase.from("households").select("id").order("created_at").limit(1).single();
-  if (household.error) redirect("/?error=save");
-  const householdId: string = household.data.id;
-
-  const existing = await supabase.from("ingredients").select("id, name");
-  if (existing.error) redirect("/?error=save");
-  const wanted = item.name.toLocaleLowerCase("sv");
-  let ingredientId: string | undefined = existing.data.find(
-    (row) => String(row.name).toLocaleLowerCase("sv") === wanted,
-  )?.id;
-
-  if (!ingredientId) {
-    const created = await supabase
-      .from("ingredients")
-      .insert({ household_id: householdId, name: item.name })
-      .select("id")
-      .single();
-    if (created.error) redirect("/?error=save");
-    ingredientId = created.data.id as string;
-  }
+  const household = await householdId(supabase);
+  const ingredient = household && (await ingredientId(supabase, household, item.name));
+  if (!household || !ingredient) redirect("/?error=save");
 
   const added = await supabase.rpc("add_inventory_item", {
-    p_household_id: householdId,
-    p_ingredient_id: ingredientId,
+    p_household_id: household,
+    p_ingredient_id: ingredient,
     p_quantity: item.quantity,
     p_unit: item.unit,
     p_location: item.location,
@@ -80,9 +63,9 @@ export async function addItem(form: FormData) {
   const barcode = String(form.get("barcode") ?? "");
   const foodNumber = Number(form.get("foodNumber") ?? "");
   if (isValidBarcode(barcode)) {
-    const per100 = await remember(supabase, householdId, barcode, item);
+    const per100 = await remember(supabase, household, barcode, item);
     if (per100) {
-      await saveNutrition(supabase, householdId, ingredientId, {
+      await saveNutrition(supabase, household, ingredient, {
         per_100: per100,
         per_unit: item.unit === "ml" ? "ml" : "g",
         source: "openfoodfacts",
@@ -93,7 +76,7 @@ export async function addItem(form: FormData) {
     // Fetched again here so the stored values cannot be edited in the browser.
     const food = await getFood(foodNumber);
     if (food) {
-      await saveNutrition(supabase, householdId, ingredientId, {
+      await saveNutrition(supabase, household, ingredient, {
         per_100: food.per100,
         per_unit: "g",
         source: "livsmedelsverket",

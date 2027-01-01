@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added recipes with nutrition per serving and a pantry check (needs a new migration)
 - Added generic foods from Livsmedelsverket and calories in the pantry (needs a new migration)
 - Product search now uses Search-a-licious; the legacy endpoint was failing
 - Added product search by name and brand

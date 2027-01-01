@@ -10,6 +10,7 @@ PGlite (in-process Postgres) with a small stand-in for Supabase's `auth` schema.
 | `inventory_items` | One lot: amount left, unit, location, dates |
 | `inventory_transactions` | Append-only history with type, source and actor |
 | `ingredient_nutrition` | Values per 100 g or ml for a household's ingredients, with source and version |
+| `recipes`, `recipe_ingredients` | Household recipes; nutrition is calculated when shown, not stored |
 | `household_products` | What the household confirmed per barcode, with Open Food Facts nutrition |
 
 Rules:
