@@ -123,5 +123,9 @@
       "missing": "saknas hemma",
       "unknown": "annan enhet i skafferiet"
     }
+  },
+  "weights": {
+    "pm": "Livsmedelsverket PM 2024",
+    "usda": "USDA FoodData Central"
   }
 }

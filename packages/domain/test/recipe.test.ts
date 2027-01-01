@@ -44,3 +44,17 @@ describe("stockOf", () => {
     expect(stockOf(need, [{ quantity: 2, unit: "st" }])).toBe("unknown");
   });
 });
+
+describe("ingredient weights", () => {
+  it("let volumes and pieces count", () => {
+    const sum = perServing(
+      [
+        { quantity: 200, unit: "ml", nutrition: potato, weights: { densityGPerMl: 0.6 } },
+        { quantity: 2, unit: "st", nutrition: potato, weights: { pieceWeightG: 90 } },
+      ],
+      1,
+    );
+    expect(sum.kcal).toEqual({ amount: 240, complete: true });
+    expect(stockOf({ quantity: 2, unit: "st" }, [{ quantity: 200, unit: "g" }], { pieceWeightG: 90 })).toBe("enough");
+  });
+});

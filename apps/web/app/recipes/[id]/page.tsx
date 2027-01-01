@@ -1,4 +1,4 @@
-import { NUTRIENTS, perServing, stockOf, type Nutrients, type Unit } from "@healthnut/domain";
+import { NUTRIENTS, perServing, stockOf, pieceWeightOf, volumeWeightOf, weightsFor, type Nutrients, type Unit } from "@healthnut/domain";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import sv from "../../../messages/sv.json";
@@ -61,17 +61,24 @@ export default async function RecipePage({ params, searchParams }: Props) {
       { per100: n.per_100 as Nutrients, perUnit: n.per_unit as "g" | "ml" },
     ]),
   );
-  const rows = (lines.data as unknown as Line[]).map((line) => ({
-    ...line,
-    quantity: Number(line.quantity),
-    nutrition: values.get(line.ingredient_id),
-    stock: stockOf(
-      { quantity: Number(line.quantity), unit: line.unit },
-      lots.data
-        .filter((lot) => lot.ingredient_id === line.ingredient_id)
-        .map((lot) => ({ quantity: Number(lot.quantity), unit: lot.unit as Unit })),
-    ),
-  }));
+  const rows = (lines.data as unknown as Line[]).map((line) => {
+    const quantity = Number(line.quantity);
+    const weights = weightsFor(line.ingredients?.name ?? "");
+    const known = values.get(line.ingredient_id);
+    const atHome = lots.data
+      .filter((lot) => lot.ingredient_id === line.ingredient_id)
+      .map((lot) => ({ quantity: Number(lot.quantity), unit: lot.unit as Unit }));
+    return {
+      ...line,
+      quantity,
+      weights,
+      nutrition: known,
+      stock: stockOf({ quantity, unit: line.unit }, atHome, weights),
+      // Shown when a fixed weight is used, so the calculation can be checked.
+      volume: line.unit === "ml" ? volumeWeightOf(line.ingredients?.name ?? "") : undefined,
+      piece: line.unit === "st" ? pieceWeightOf(line.ingredients?.name ?? "") : undefined,
+    };
+  });
   const sums = perServing(rows, recipe.data.servings as number);
   const notCounted = rows.filter((row) => !perServing([row], 1).kcal.complete);
 
@@ -114,6 +121,8 @@ export default async function RecipePage({ params, searchParams }: Props) {
                 <strong>{row.ingredients?.name}</strong> {number.format(row.quantity)} {row.unit} ·{" "}
                 <span className={row.stock === "enough" ? undefined : "error"}>{sv.recipes.stock[row.stock]}</span>
               </div>
+              {row.volume && <small>1 dl = {row.volume.gPerDl} g ({sv.weights[row.volume.source]})</small>}
+              {row.piece && <small>1 st ≈ {row.piece.gPerPiece} g ({sv.weights[row.piece.source]})</small>}
               <button>{sv.recipes.remove}</button>
             </form>
           </li>
