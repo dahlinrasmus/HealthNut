@@ -6,3 +6,4 @@ export * from "./weights";
 export * from "./cook";
 export * from "./shopping";
 export * from "./receipt";
+export * from "./food-log";

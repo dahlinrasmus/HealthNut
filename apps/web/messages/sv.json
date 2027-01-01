@@ -203,5 +203,16 @@
       "already_member": "Du är redan med i det hushållet.",
       "save": "Det gick inte att spara, försök igen."
     }
+  },
+  "log": {
+    "title": "Matdagbok",
+    "today": "Idag",
+    "previous": "Förra",
+    "next": "Nästa",
+    "empty": "Inget loggat den här dagen.",
+    "unknown": "kalorier okända",
+    "fromRecipe": "Lägg till från recept",
+    "failed": "Matdagboken kunde inte läsas. Har den nya databasfilen körts?",
+    "hint": "Bara du ser din matdagbok. Loggning drar inte av något från skafferiet."
   }
 }
