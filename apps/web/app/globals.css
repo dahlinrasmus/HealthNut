@@ -4,6 +4,7 @@ form, label { display: grid; gap: 4px; }
 form { gap: 12px; }
 textarea { font: inherit; padding: 8px 12px; box-sizing: border-box; width: 100%; }
 .pre { white-space: pre-wrap; }
+.code { font-size: 1.8rem; font-family: monospace; letter-spacing: 0.1em; user-select: all; }
 .check { display: flex; align-items: center; gap: 8px; }
 .check input { width: 24px; min-height: 24px; }
 li > input, li > .row { margin-top: 4px; }

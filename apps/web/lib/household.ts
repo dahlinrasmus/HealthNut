@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-/** One household per user for now; choosing one comes with invitations. */
+/** The active household. Row Level Security shows only that one. */
 export async function householdId(supabase: SupabaseClient): Promise<string | null> {
   const { data, error } = await supabase.from("households").select("id").order("created_at").limit(1).single();
   if (error) console.error("reading household failed", error.message);
