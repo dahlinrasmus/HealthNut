@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added a shopping list, including what a recipe is missing (needs a new migration)
 - The cooking preview shows recipe amount, deducted amount and what is left, and warns about repeated ingredients
 - Adding a recipe ingredient cannot be submitted twice by a double tap
 - Cooking a recipe takes the ingredients out of the pantry, soonest best-before first (needs a new migration)

@@ -204,3 +204,20 @@ describe("cooking", () => {
     await expect(cook(1)).rejects.toThrow("permission denied");
   });
 });
+
+describe("shopping list", () => {
+  const insert = (household: string) =>
+    db.query("insert into shopping_items (household_id, name) values ($1, 'Mjölk')", [household]);
+
+  it("is private to the household", async () => {
+    await as(ANNA);
+    await insert(annaHome);
+
+    await as(BERT);
+    expect(await count("shopping_items")).toBe(0);
+    await expect(insert(annaHome)).rejects.toThrow("row-level security");
+
+    await as(null);
+    await expect(count("shopping_items")).rejects.toThrow("permission denied");
+  });
+});

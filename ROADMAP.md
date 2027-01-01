@@ -10,6 +10,8 @@
 - Product search by name and brand
 - Generic foods from Livsmedelsverket; calories shown in the pantry
 - Own recipes with nutrition per serving and a pantry check
+- Cooking a recipe takes ingredients out of the pantry
+- Shopping list
 
 ## Next
 1. Verify recipes against the live project

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import sv from "../../../../messages/sv.json";
 import { cookingPlan } from "../../../../lib/cooking";
 import { createClient } from "../../../../lib/supabase";
+import { addMissing } from "../../../shopping/actions";
 import { cookRecipe } from "../../actions";
 import { SubmitButton } from "../../../submit-button";
 
@@ -61,6 +62,10 @@ export default async function CookPage({ params, searchParams }: Props) {
               </li>
             ))}
           </ul>
+          <form action={addMissing}>
+            <input type="hidden" name="recipeId" value={id} />
+            <SubmitButton label={sv.shopping.addMissing} />
+          </form>
         </>
       )}
 
