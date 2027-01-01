@@ -140,5 +140,17 @@
     "deduct": "Dras av",
     "after": "Kvar efteråt",
     "repeated": "Varan står på flera rader i receptet. Ta bort en om det är av misstag."
+  },
+  "shopping": {
+    "title": "Inköpslista",
+    "empty": "Listan är tom.",
+    "amount": "Mängd (valfritt)",
+    "bought": "Köpt",
+    "undo": "Ångra",
+    "boughtHeading": "Köpta",
+    "toPantry": "Till skafferiet",
+    "clear": "Rensa köpta",
+    "addMissing": "Lägg det som saknas på inköpslistan",
+    "failed": "Inköpslistan kunde inte läsas. Har den nya databasfilen körts?"
   }
 }
