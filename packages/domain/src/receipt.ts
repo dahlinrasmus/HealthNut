@@ -11,6 +11,36 @@ export interface ReceiptItem {
   location: "fridge" | "freezer" | "pantry";
   /** False for things that are not food, such as carrier bags. */
   food: boolean;
+  /** The name exactly as printed, used to remember corrections. */
+  printed: string;
+  /** Number of packages on the line. */
+  count: number;
+  /** True when the receipt gives the weight, which differs from purchase to purchase. */
+  weighed: boolean;
+  /** True when an earlier confirmation filled in this row. */
+  remembered?: boolean;
+}
+
+export interface RememberedName {
+  printed: string;
+  name: string;
+  perCount: number | null;
+  unit: ReceiptItem["unit"] | null;
+  location: ReceiptItem["location"];
+}
+
+/** Applies what was confirmed before. A weight printed on this receipt always wins. */
+export function applyRemembered(items: ReceiptItem[], known: RememberedName[]): ReceiptItem[] {
+  const byName = new Map(known.map((entry) => [entry.printed, entry]));
+  return items.map((item) => {
+    const entry = byName.get(item.printed);
+    if (!entry) return item;
+    const amount =
+      !item.weighed && entry.perCount !== null && entry.unit !== null
+        ? { quantity: Math.round(entry.perCount * item.count * 1000) / 1000, unit: entry.unit }
+        : {};
+    return { ...item, ...amount, name: entry.name, location: entry.location, remembered: true };
+  });
 }
 
 export interface Receipt {
@@ -59,7 +89,16 @@ function item(printed: string, count: number, kilos: number | null): ReceiptItem
     quantity = Math.round(count * Number(size[1]!.replace(",", ".")) * factor);
     unit = base;
   }
-  return { name, quantity, unit, location: locationOf(name), food: !NOT_FOOD.test(name) };
+  return {
+    name,
+    quantity,
+    unit,
+    location: locationOf(name),
+    food: !NOT_FOOD.test(name),
+    printed: printed.trim(),
+    count: kilos === null ? count : 1,
+    weighed: kilos !== null,
+  };
 }
 
 /** The lines between the start of the goods and the total. */

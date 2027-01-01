@@ -170,6 +170,10 @@
     "errors": {
       "file": "Filen kunde inte läsas. Välj ett PDF-kvitto under 4 MB.",
       "unknown": "Kvittot kändes inte igen. Just nu stöds PDF-kvitton från ICA och Willys självscanning."
-    }
+    },
+    "remembered": "Ifyllt som du sparade det förra gången.",
+    "noWeight": "Vikt saknas på kvittot. Fyll i om du vill, så minns appen den.",
+    "total": "Ange totalen för",
+    "packages": "förpackningar."
   }
 }

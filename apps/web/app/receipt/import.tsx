@@ -33,6 +33,7 @@ function Review({ receipt }: { receipt: Receipt }) {
       <p><small>{sv.receipt.check}</small></p>
       <input type="hidden" name="rows" value={receipt.items.length} />
       <input type="hidden" name="date" value={receipt.date ?? ""} />
+      <input type="hidden" name="store" value={receipt.store} />
       <ul>
         {receipt.items.map((item, row) => (
           <li key={row}>
@@ -40,6 +41,9 @@ function Review({ receipt }: { receipt: Receipt }) {
               <input type="checkbox" name={`include-${row}`} defaultChecked={item.food} />
               {sv.receipt.include}
             </label>
+            <input type="hidden" name={`printed-${row}`} value={item.printed} />
+            <input type="hidden" name={`count-${row}`} value={item.count} />
+            <input type="hidden" name={`weighed-${row}`} value={item.weighed ? "1" : "0"} />
             <input name={`name-${row}`} defaultValue={item.name} maxLength={200} aria-label={sv.pantry.name} />
             <div className="row">
               <input name={`quantity-${row}`} inputMode="decimal" defaultValue={String(item.quantity)} aria-label={sv.pantry.quantity} />
@@ -50,6 +54,13 @@ function Review({ receipt }: { receipt: Receipt }) {
                 {LOCATIONS.map((l) => <option key={l} value={l}>{sv.locations[l]}</option>)}
               </select>
             </div>
+            {item.remembered && <small>{sv.receipt.remembered}</small>}
+            {!item.remembered && item.unit === "st" && item.food && (
+              <small>
+                {sv.receipt.noWeight}
+                {item.count > 1 && ` ${sv.receipt.total} ${item.count} ${sv.receipt.packages}`}
+              </small>
+            )}
           </li>
         ))}
       </ul>
