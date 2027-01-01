@@ -13,9 +13,8 @@
 
 ## Next
 1. Verify recipes against the live project
-2. More fixed weights (sugar, oil, rice, eggs, vegetables) from a source that allows reuse (USDA FoodData Central, CC0)
-3. Cook a recipe: deduct the ingredients from the pantry
-4. Receipt scanning prototype (needs sample receipts)
+2. Cook a recipe: deduct the ingredients from the pantry
+3. Receipt scanning prototype (needs sample receipts)
 
 ## Later
 - Shared households: invite family members to the same pantry, fridge and freezer (households and membership are already in the schema; needs invitations, a household picker and a custom email service)

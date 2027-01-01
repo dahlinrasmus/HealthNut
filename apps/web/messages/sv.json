@@ -125,6 +125,7 @@
     }
   },
   "weights": {
-    "pm": "Livsmedelsverket PM 2024"
+    "pm": "Livsmedelsverket PM 2024",
+    "usda": "USDA FoodData Central"
   }
 }

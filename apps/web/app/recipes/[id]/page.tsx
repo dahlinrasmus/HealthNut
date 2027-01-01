@@ -1,4 +1,4 @@
-import { NUTRIENTS, perServing, stockOf, volumeWeightOf, weightsFor, type Nutrients, type Unit } from "@healthnut/domain";
+import { NUTRIENTS, perServing, stockOf, pieceWeightOf, volumeWeightOf, weightsFor, type Nutrients, type Unit } from "@healthnut/domain";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import sv from "../../../messages/sv.json";
@@ -75,7 +75,8 @@ export default async function RecipePage({ params, searchParams }: Props) {
       nutrition: known,
       stock: stockOf({ quantity, unit: line.unit }, atHome, weights),
       // Shown when a fixed weight is used, so the calculation can be checked.
-      weight: line.unit === "ml" ? volumeWeightOf(line.ingredients?.name ?? "") : undefined,
+      volume: line.unit === "ml" ? volumeWeightOf(line.ingredients?.name ?? "") : undefined,
+      piece: line.unit === "st" ? pieceWeightOf(line.ingredients?.name ?? "") : undefined,
     };
   });
   const sums = perServing(rows, recipe.data.servings as number);
@@ -120,11 +121,8 @@ export default async function RecipePage({ params, searchParams }: Props) {
                 <strong>{row.ingredients?.name}</strong> {number.format(row.quantity)} {row.unit} ·{" "}
                 <span className={row.stock === "enough" ? undefined : "error"}>{sv.recipes.stock[row.stock]}</span>
               </div>
-              {row.weight && (
-                <small>
-                  1 dl = {row.weight.gPerDl} g ({sv.weights[row.weight.source]})
-                </small>
-              )}
+              {row.volume && <small>1 dl = {row.volume.gPerDl} g ({sv.weights[row.volume.source]})</small>}
+              {row.piece && <small>1 st ≈ {row.piece.gPerPiece} g ({sv.weights[row.piece.source]})</small>}
               <button>{sv.recipes.remove}</button>
             </form>
           </li>
