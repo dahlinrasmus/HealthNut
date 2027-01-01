@@ -313,3 +313,25 @@ describe("shared households", () => {
     expect(await one("select name as v from shopping_items")).toBe("Te");
   });
 });
+
+describe("food log", () => {
+  const insert = () =>
+    db.query("insert into food_log (eaten_on, label, amount, unit, kcal) values ('2027-01-01', 'Gröt', 1, 'portion', 300)");
+
+  it("is personal, also within a household", async () => {
+    await as(ANNA);
+    await insert();
+    const code = await one<string>("select create_invite() as v");
+
+    await as(BERT);
+    await db.query("select join_household($1)", [code]);
+    expect(await count("food_log")).toBe(0);
+    await expect(
+      db.query("insert into food_log (user_id, eaten_on, label, amount, unit) values ($1, '2027-01-01', 'X', 1, 'g')", [ANNA]),
+    ).rejects.toThrow("row-level security");
+    await db.query("select remove_member()");
+
+    await as(null);
+    await expect(count("food_log")).rejects.toThrow("permission denied");
+  });
+});

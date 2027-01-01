@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Added a personal food log with daily totals (needs a new migration)
 - Households can be shared with a single-use invitation code (needs a new migration)
 - A shared receipt can only be imported by one member without confirming
 - Importing the same receipt again asks for confirmation (needs a new migration)

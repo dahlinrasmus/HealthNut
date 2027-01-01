@@ -68,6 +68,7 @@ export default async function PantryPage({ searchParams }: { searchParams: Promi
       {errorKey && <p className="error" role="alert">{sv.pantry.errors[errorKey]}</p>}
 
       <p><Link className="button" href="/scan">{sv.scan.title}</Link></p>
+      <p><Link className="button" href="/log">{sv.log.title}</Link></p>
       <p><Link className="button" href="/household">{sv.household.title}</Link></p>
       <p><Link className="button" href="/receipt">{sv.receipt.title}</Link></p>
       <p><Link className="button" href="/recipes">{sv.recipes.title}</Link></p>
