@@ -51,3 +51,22 @@ export function parseEdit(form: FormData) {
   if (bestBefore && !/^\d{4}-\d{2}-\d{2}$/.test(bestBefore)) return null;
   return { name, quantity, location, bestBefore: bestBefore || null };
 }
+
+/** An amount in a kitchen unit, converted to the storage unit. */
+export function parseMeasure(form: FormData): { quantity: number; unit: "g" | "ml" | "st" } | null {
+  const amount = parseAmount(String(form.get("quantity") ?? ""));
+  const unit = String(form.get("unit") ?? "");
+  if (amount === null || !isUnit(unit)) return null;
+  const stored = baseUnitOf(unit);
+  const converted = convert(amount, unit, stored);
+  return converted.ok ? { quantity: converted.amount, unit: stored } : null;
+}
+
+export function parseRecipe(form: FormData) {
+  const name = String(form.get("name") ?? "").trim();
+  const servings = Number(String(form.get("servings") ?? "").trim());
+  const instructions = String(form.get("instructions") ?? "").trim();
+  if (!name || name.length > 200 || instructions.length > 10000) return null;
+  if (!Number.isInteger(servings) || servings < 1 || servings > 100) return null;
+  return { name, servings, instructions };
+}

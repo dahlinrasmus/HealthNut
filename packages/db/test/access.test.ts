@@ -146,3 +146,30 @@ describe("ingredient nutrition", () => {
     await expect(insert(bertHome, flour)).rejects.toThrow("row-level security");
   });
 });
+
+describe("recipes", () => {
+  it("are private and cannot mix households", async () => {
+    await as(ANNA);
+    const recipe = await one<string>(
+      "insert into recipes (household_id, name, servings) values ($1, 'Bröd', 4) returning id as v",
+      [annaHome],
+    );
+    const line = (household: string) =>
+      db.query(
+        "insert into recipe_ingredients (household_id, recipe_id, ingredient_id, quantity, unit) values ($1, $2, $3, 500, 'g')",
+        [household, recipe, flour],
+      );
+    await line(annaHome);
+
+    await as(BERT);
+    expect(await count("recipes")).toBe(0);
+    expect(await count("recipe_ingredients")).toBe(0);
+    await expect(line(annaHome)).rejects.toThrow("row-level security");
+    const bertHome = await one<string>("select id as v from households");
+    await expect(line(bertHome)).rejects.toThrow(/row-level security|foreign key/);
+
+    await as(ANNA);
+    await db.query("delete from recipes");
+    expect(await count("recipe_ingredients")).toBe(0);
+  });
+});

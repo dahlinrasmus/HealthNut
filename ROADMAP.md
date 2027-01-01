@@ -9,13 +9,15 @@
 - Editing with recorded corrections, search, best-before warnings
 - Product search by name and brand
 - Generic foods from Livsmedelsverket; calories shown in the pantry
+- Own recipes with nutrition per serving and a pantry check
 
 ## Next
-1. Deploy and verify against the live Supabase project
-2. Edit items (location, best-before)
-3. Recipes with calculated nutrition
+1. Verify recipes against the live project
+2. Cook a recipe: deduct the ingredients from the pantry
+3. Receipt scanning prototype (needs sample receipts)
 
 ## Later
+- Shared households: invite family members to the same pantry, fridge and freezer (households and membership are already in the schema; needs invitations, a household picker and a custom email service)
 - Daily push notification about items about to expire, with a recipe suggestion (much later)
 Receipt scanning, recipes and nutrition, food log, meal planning, shopping list, productization.
 A receipt-reading prototype can run in parallel once sample receipts exist.

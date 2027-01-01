@@ -96,5 +96,32 @@
     "source": "Källa: Livsmedelsverkets livsmedelsdatabas (CC BY 4.0).",
     "attribution": "Källa: Livsmedelsverkets livsmedelsdatabas (CC BY 4.0), version",
     "failed": "Livsmedelsverkets databas kunde inte nås just nu."
+  },
+  "recipes": {
+    "title": "Recept",
+    "empty": "Inga recept än.",
+    "add": "Nytt recept",
+    "create": "Skapa recept",
+    "name": "Namn",
+    "servings": "Portioner",
+    "servingsShort": "port.",
+    "instructions": "Gör så här (valfritt)",
+    "ingredients": "Ingredienser",
+    "perServing": "Per portion",
+    "atLeast": "minst",
+    "notCounted": "Kalorier kunde inte räknas för:",
+    "addOwn": "Lägg till från dina varor",
+    "addBasic": "Lägg till basvara",
+    "searchBasic": "T.ex. potatis",
+    "remove": "Ta bort",
+    "delete": "Ta bort receptet",
+    "confirmDelete": "Ja, ta bort",
+    "failed": "Recepten kunde inte läsas. Har den nya databasfilen körts?",
+    "stock": {
+      "enough": "finns hemma",
+      "short": "för lite hemma",
+      "missing": "saknas hemma",
+      "unknown": "annan enhet i skafferiet"
+    }
   }
 }
