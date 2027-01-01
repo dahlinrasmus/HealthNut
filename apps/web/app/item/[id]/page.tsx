@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import sv from "../../../messages/sv.json";
 import { LOCATIONS } from "../../../lib/item-input";
 import { createClient } from "../../../lib/supabase";
+import { toWeights } from "../../../lib/weights";
+import { saveWeights } from "../../weight-actions";
+import { WeightFields } from "../../weight-fields";
 import { updateItem } from "../../actions";
 
 interface Props {
@@ -16,7 +19,7 @@ export default async function ItemPage({ params, searchParams }: Props) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("inventory_items")
-    .select("id, quantity, unit, location, best_before, ingredients(name)")
+    .select("id, ingredient_id, quantity, unit, location, best_before, ingredients(name, density_g_per_ml, piece_weight_g)")
     .eq("id", id)
     .maybeSingle();
   if (!data) notFound();
@@ -51,6 +54,15 @@ export default async function ItemPage({ params, searchParams }: Props) {
           <input name="bestBefore" type="date" defaultValue={data.best_before ?? ""} />
         </label>
         <button>{sv.edit.save}</button>
+      </form>
+
+      <h2>{sv.weights.heading}</h2>
+      <p><small>{sv.weights.hint}</small></p>
+      <form action={saveWeights}>
+        <input type="hidden" name="itemId" value={data.id} />
+        <input type="hidden" name="ingredientId" value={data.ingredient_id} />
+        <WeightFields weights={toWeights(data.ingredients as unknown as Record<string, unknown>)} density piece />
+        <button>{sv.weights.save}</button>
       </form>
     </main>
   );

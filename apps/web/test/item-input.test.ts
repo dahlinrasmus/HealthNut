@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseAmount, parseEdit, parseNewItem } from "../lib/item-input";
+import { parseAmount, parseEdit, parseNewItem, parseWeights } from "../lib/item-input";
 
 const form = (values: Record<string, string>) => {
   const data = new FormData();
@@ -40,5 +40,25 @@ describe("parseEdit", () => {
     expect(parseEdit(form({ quantity: "0,5" }))?.quantity).toBe(0.5);
     expect(parseEdit(form({ quantity: "-1" }))).toBeNull();
     expect(parseEdit(form({ quantity: "" }))).toBeNull();
+  });
+});
+
+describe("parseWeights", () => {
+  const form = (gramsPerDl: string, gramsPerPiece: string) => {
+    const data = new FormData();
+    data.set("gramsPerDl", gramsPerDl);
+    data.set("gramsPerPiece", gramsPerPiece);
+    return data;
+  };
+
+  it("stores grams per dl as grams per ml", () => {
+    expect(parseWeights(form("56", ""))).toEqual({ density_g_per_ml: 0.56 });
+    expect(parseWeights(form("", "62,5"))).toEqual({ piece_weight_g: 62.5 });
+  });
+
+  it("refuses empty or unreasonable values", () => {
+    expect(parseWeights(form("", ""))).toBeNull();
+    expect(parseWeights(form("5000", ""))).toBeNull();
+    expect(parseWeights(form("", "-1"))).toBeNull();
   });
 });
