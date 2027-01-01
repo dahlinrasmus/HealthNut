@@ -4,6 +4,8 @@ import { isValidBarcode } from "@healthnut/domain";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { parseAmount, parseEdit, parseNewItem } from "../lib/item-input";
+import { getFood } from "../lib/livsmedel";
+import { saveNutrition } from "../lib/nutrition";
 import { remember } from "../lib/remembered";
 import { createClient } from "../lib/supabase";
 
@@ -76,8 +78,29 @@ export async function addItem(form: FormData) {
   if (added.error) redirect("/?error=save");
 
   const barcode = String(form.get("barcode") ?? "");
+  const foodNumber = Number(form.get("foodNumber") ?? "");
   if (isValidBarcode(barcode)) {
-    await remember(supabase, householdId, barcode, item);
+    const per100 = await remember(supabase, householdId, barcode, item);
+    if (per100) {
+      await saveNutrition(supabase, householdId, ingredientId, {
+        per_100: per100,
+        per_unit: item.unit === "ml" ? "ml" : "g",
+        source: "openfoodfacts",
+        source_ref: barcode,
+      });
+    }
+  } else if (Number.isInteger(foodNumber) && foodNumber > 0) {
+    // Fetched again here so the stored values cannot be edited in the browser.
+    const food = await getFood(foodNumber);
+    if (food) {
+      await saveNutrition(supabase, householdId, ingredientId, {
+        per_100: food.per100,
+        per_unit: "g",
+        source: "livsmedelsverket",
+        source_ref: String(food.number),
+        source_version: food.version,
+      });
+    }
   }
   revalidatePath("/");
   // Back to the camera, so a bag of groceries can be scanned in one go.

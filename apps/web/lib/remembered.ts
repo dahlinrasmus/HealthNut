@@ -22,10 +22,13 @@ export async function findRemembered(supabase: SupabaseClient, barcode: string):
   return data as Remembered | null;
 }
 
-/** Best effort: the item is already in the pantry, so a failure is only logged. */
-export async function remember(supabase: SupabaseClient, householdId: string, barcode: string, item: NewItem) {
+/**
+ * Best effort: the item is already in the pantry, so a failure is only logged.
+ * Returns the product's nutrition when it is known.
+ */
+export async function remember(supabase: SupabaseClient, householdId: string, barcode: string, item: NewItem): Promise<Product["per100"] | null> {
   const known = await findRemembered(supabase, barcode);
-  let nutrition = {};
+  let nutrition: { nutrition_per_100?: Product["per100"]; nutrition_source?: "openfoodfacts" } = {};
   if (!known?.nutrition_per_100) {
     const lookup = await lookupBarcode(barcode);
     if (lookup.status === "found" && Object.keys(lookup.product.per100).length > 0) {
@@ -47,4 +50,5 @@ export async function remember(supabase: SupabaseClient, householdId: string, ba
     { onConflict: "household_id,barcode" },
   );
   if (error) console.error("remembering product failed", error.message);
+  return known?.nutrition_per_100 ?? nutrition.nutrition_per_100 ?? null;
 }

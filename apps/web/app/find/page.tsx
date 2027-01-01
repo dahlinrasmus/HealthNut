@@ -1,5 +1,6 @@
 import Link from "next/link";
 import sv from "../../messages/sv.json";
+import { searchFoods } from "../../lib/livsmedel";
 import { searchProducts } from "../../lib/product";
 import { createClient } from "../../lib/supabase";
 
@@ -35,7 +36,7 @@ export default async function FindPage({ searchParams }: { searchParams: Promise
 
   // The household's own products first; % and _ are wildcards in ilike.
   const pattern = `%${query.replace(/[\\%_]/g, "\\$&")}%`;
-  const [saved, found] = searching
+  const [saved, found, basics] = searching
     ? await Promise.all([
         supabase
           .from("household_products")
@@ -43,8 +44,9 @@ export default async function FindPage({ searchParams }: { searchParams: Promise
           .ilike("name", pattern)
           .limit(10),
         searchProducts(query),
+        searchFoods(query),
       ])
-    : [null, { hits: [] }];
+    : [null, { hits: [] }, []];
 
   const own: Row[] = (saved?.data ?? []).map((p) => ({
     code: p.barcode as string,
@@ -78,6 +80,20 @@ export default async function FindPage({ searchParams }: { searchParams: Promise
           <ul>{own.map((row) => <Result key={row.code} row={row} />)}</ul>
         </section>
       )}
+      {basics && basics.length > 0 && (
+        <section>
+          <h2>{sv.food.heading}</h2>
+          <ul>
+            {basics.map((food) => (
+              <li key={food.number}>
+                <Link href={`/?food=${food.number}`}><strong>{food.name}</strong></Link>
+              </li>
+            ))}
+          </ul>
+          <p><small>{sv.food.source}</small></p>
+        </section>
+      )}
+      {basics === null && <p className="error" role="alert">{sv.food.failed}</p>}
       {others.length > 0 && (
         <section>
           <h2>Open Food Facts</h2>
@@ -90,7 +106,7 @@ export default async function FindPage({ searchParams }: { searchParams: Promise
           {sv.find.failed} ({sv.login.errorCode}: {found.error})
         </p>
       )}
-      {searching && !("error" in found) && own.length + others.length === 0 && <p>{sv.find.none}</p>}
+      {searching && !("error" in found) && own.length + others.length + (basics?.length ?? 0) === 0 && <p>{sv.find.none}</p>}
       {searching && <p><Link href="/">{sv.find.manual}</Link></p>}
     </main>
   );

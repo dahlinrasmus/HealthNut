@@ -9,12 +9,15 @@ interface Props {
   location?: Location;
   /** Set after a scan. */
   barcode?: string;
+  /** Set for a generic food from Livsmedelsverket. */
+  foodNumber?: number;
   source?: "barcode" | "manual";
 }
 
-export function AddForm({ name = "", quantity = "", unit = "st", location = "pantry", barcode, source = "barcode" }: Props) {
+export function AddForm({ name = "", quantity = "", unit = "st", location = "pantry", barcode, foodNumber, source = "barcode" }: Props) {
   return (
     <form action={addItem}>
+      {foodNumber !== undefined && <input type="hidden" name="foodNumber" value={foodNumber} />}
       {barcode && (
         <>
           <input type="hidden" name="source" value={source} />
