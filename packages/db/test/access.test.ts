@@ -173,3 +173,34 @@ describe("recipes", () => {
     expect(await count("recipe_ingredients")).toBe(0);
   });
 });
+
+describe("cooking", () => {
+  const cook = (amount: number) =>
+    db.query("select cook_items($1::jsonb)", [JSON.stringify([{ item_id: item, amount }])]);
+
+  it("takes from the pantry and records it", async () => {
+    await as(ANNA);
+    const before = Number(await one("select quantity as v from inventory_items where id = $1", [item]));
+    await cook(100);
+    expect(Number(await one("select quantity as v from inventory_items where id = $1", [item]))).toBe(before - 100);
+    expect(await one("select source as v from inventory_transactions where type = 'cooked'")).toBe("recipe");
+  });
+
+  it("changes nothing when one amount is too large", async () => {
+    await as(ANNA);
+    const before = await count("inventory_transactions");
+    await expect(
+      db.query("select cook_items($1::jsonb)", [
+        JSON.stringify([{ item_id: item, amount: 1 }, { item_id: item, amount: 99999 }]),
+      ]),
+    ).rejects.toThrow("insufficient_quantity");
+    expect(await count("inventory_transactions")).toBe(before);
+  });
+
+  it("is closed to other households and visitors", async () => {
+    await as(BERT);
+    await expect(cook(1)).rejects.toThrow("not_a_member");
+    await as(null);
+    await expect(cook(1)).rejects.toThrow("permission denied");
+  });
+});

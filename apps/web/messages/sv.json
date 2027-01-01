@@ -127,5 +127,15 @@
   "weights": {
     "pm": "Livsmedelsverket PM 2024",
     "usda": "USDA FoodData Central"
+  },
+  "cook": {
+    "start": "Laga",
+    "title": "Laga receptet",
+    "takes": "Dras av från skafferiet",
+    "of": "av",
+    "short": "Finns inte tillräckligt av",
+    "confirm": "Bekräfta och dra av",
+    "nothing": "Det finns inget i skafferiet att dra av.",
+    "done": "Klart! Skafferiet är uppdaterat."
   }
 }

@@ -20,7 +20,7 @@ interface Line {
 
 interface Props {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string; q?: string }>;
+  searchParams: Promise<{ error?: string; q?: string; cooked?: string }>;
 }
 
 function Measure() {
@@ -36,7 +36,7 @@ function Measure() {
 
 export default async function RecipePage({ params, searchParams }: Props) {
   const { id } = await params;
-  const { error, q } = await searchParams;
+  const { error, q, cooked } = await searchParams;
   const query = typeof q === "string" ? q.trim().slice(0, 100) : "";
   const supabase = await createClient();
 
@@ -89,6 +89,9 @@ export default async function RecipePage({ params, searchParams }: Props) {
       {(error === "invalid" || error === "save") && (
         <p className="error" role="alert">{sv.pantry.errors[error]}</p>
       )}
+
+      {cooked === "1" && <p role="status">{sv.cook.done}</p>}
+      {rows.length > 0 && <p><Link className="button" href={`/recipes/${id}/cook`}>{sv.cook.start}</Link></p>}
 
       {rows.length > 0 && (
         <section>

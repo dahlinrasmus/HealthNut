@@ -18,6 +18,7 @@ Rules:
 - Row Level Security is on for every table. `anon` has no access.
 - Quantity changes only through `add_inventory_item` and `record_inventory_change`,
   which write the history in the same transaction and never let stock go negative.
+- `cook_items` takes several amounts at once, all or nothing, and records them as cooked.
 - New users automatically get a personal household.
 
 Planned: `ingredient_names` (locales), `products`, `barcodes`.
