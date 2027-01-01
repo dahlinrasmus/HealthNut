@@ -70,25 +70,3 @@ export function parseRecipe(form: FormData) {
   if (!Number.isInteger(servings) || servings < 1 || servings > 100) return null;
   return { name, servings, instructions };
 }
-
-/**
- * Weights typed as grams per dl and per piece, in the form the database keeps.
- * Empty fields are left unchanged. Returns null when nothing valid was typed.
- */
-export function parseWeights(form: FormData): { density_g_per_ml?: number; piece_weight_g?: number } | null {
-  const result: { density_g_per_ml?: number; piece_weight_g?: number } = {};
-  const perDl = String(form.get("gramsPerDl") ?? "").trim();
-  const perPiece = String(form.get("gramsPerPiece") ?? "").trim();
-  if (perDl) {
-    const grams = parseAmount(perDl);
-    // Nothing edible is heavier than 300 g per dl.
-    if (grams === null || grams < 1 || grams > 300) return null;
-    result.density_g_per_ml = Math.round(grams * 10) / 1000;
-  }
-  if (perPiece) {
-    const grams = parseAmount(perPiece);
-    if (grams === null || grams > 20000) return null;
-    result.piece_weight_g = grams;
-  }
-  return Object.keys(result).length ? result : null;
-}

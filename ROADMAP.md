@@ -13,7 +13,7 @@
 
 ## Next
 1. Verify recipes against the live project
-2. Suggested weights from Livsmedelsverket's volume weight table
+2. More fixed weights (sugar, oil, rice, eggs, vegetables) from a second source
 3. Cook a recipe: deduct the ingredients from the pantry
 4. Receipt scanning prototype (needs sample receipts)
 

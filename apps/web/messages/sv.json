@@ -125,10 +125,7 @@
     }
   },
   "weights": {
-    "heading": "Vikter",
-    "hint": "Behövs för att räkna kalorier när mängden anges i dl, msk eller styck. Gäller alla förpackningar av varan.",
-    "perDl": "Vad väger 1 dl? (gram)",
-    "perPiece": "Vad väger 1 st? (gram)",
-    "save": "Spara vikt"
+    "pm": "Livsmedelsverket PM 2024",
+    "guide": "Livsmedelsverkets portionsguide 2009"
   }
 }

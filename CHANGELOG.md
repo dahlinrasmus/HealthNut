@@ -1,7 +1,7 @@
 # Changelog
 
 ## Unreleased
-- Weight per dl and per piece can be entered per ingredient, so those amounts count
+- Amounts in volume count for foods with a fixed weight per dl from Livsmedelsverket (read-only)
 - Added recipes with nutrition per serving and a pantry check (needs a new migration)
 - Added generic foods from Livsmedelsverket and calories in the pantry (needs a new migration)
 - Product search now uses Search-a-licious; the legacy endpoint was failing

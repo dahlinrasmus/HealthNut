@@ -1,12 +1,9 @@
-import { missingWeights, NUTRIENTS, perServing, stockOf, type Nutrients, type Unit } from "@healthnut/domain";
+import { NUTRIENTS, perServing, stockOf, volumeWeightOf, weightsFor, type Nutrients, type Unit } from "@healthnut/domain";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import sv from "../../../messages/sv.json";
 import { searchFoods } from "../../../lib/livsmedel";
 import { createClient } from "../../../lib/supabase";
-import { toWeights } from "../../../lib/weights";
-import { saveWeights } from "../../weight-actions";
-import { WeightFields } from "../../weight-fields";
 import { addLine, deleteRecipe, removeLine, updateRecipe } from "../actions";
 import { RecipeFields } from "../recipe-fields";
 
@@ -52,7 +49,7 @@ export default async function RecipePage({ params, searchParams }: Props) {
       .order("created_at"),
     supabase.from("inventory_items").select("ingredient_id, quantity, unit").gt("quantity", 0),
     supabase.from("ingredient_nutrition").select("ingredient_id, per_100, per_unit"),
-    supabase.from("ingredients").select("id, name, density_g_per_ml, piece_weight_g").order("name"),
+    supabase.from("ingredients").select("id, name").order("name"),
     query.length >= 2 ? searchFoods(query) : [],
   ]);
   if (!recipe.data) notFound();
@@ -64,10 +61,9 @@ export default async function RecipePage({ params, searchParams }: Props) {
       { per100: n.per_100 as Nutrients, perUnit: n.per_unit as "g" | "ml" },
     ]),
   );
-  const weightsOf = new Map((ingredients.data ?? []).map((i) => [i.id as string, toWeights(i)]));
   const rows = (lines.data as unknown as Line[]).map((line) => {
     const quantity = Number(line.quantity);
-    const weights = weightsOf.get(line.ingredient_id) ?? {};
+    const weights = weightsFor(line.ingredients?.name ?? "");
     const known = values.get(line.ingredient_id);
     const atHome = lots.data
       .filter((lot) => lot.ingredient_id === line.ingredient_id)
@@ -78,8 +74,8 @@ export default async function RecipePage({ params, searchParams }: Props) {
       weights,
       nutrition: known,
       stock: stockOf({ quantity, unit: line.unit }, atHome, weights),
-      // Compared with both the nutrition values and what is in the pantry.
-      needs: missingWeights(line.unit, [...(known ? [known.perUnit] : []), ...atHome.map((lot) => lot.unit)], weights),
+      // Shown when a fixed weight is used, so the calculation can be checked.
+      weight: line.unit === "ml" ? volumeWeightOf(line.ingredients?.name ?? "") : undefined,
     };
   });
   const sums = perServing(rows, recipe.data.servings as number);
@@ -124,16 +120,13 @@ export default async function RecipePage({ params, searchParams }: Props) {
                 <strong>{row.ingredients?.name}</strong> {number.format(row.quantity)} {row.unit} ·{" "}
                 <span className={row.stock === "enough" ? undefined : "error"}>{sv.recipes.stock[row.stock]}</span>
               </div>
+              {row.weight && (
+                <small>
+                  1 dl = {row.weight.gPerDl} g ({sv.weights[row.weight.source]})
+                </small>
+              )}
               <button>{sv.recipes.remove}</button>
             </form>
-            {(row.needs.density || row.needs.piece) && (
-              <form action={saveWeights}>
-                <input type="hidden" name="recipeId" value={id} />
-                <input type="hidden" name="ingredientId" value={row.ingredient_id} />
-                <WeightFields density={row.needs.density} piece={row.needs.piece} />
-                <button>{sv.weights.save}</button>
-              </form>
-            )}
           </li>
         ))}
       </ul>

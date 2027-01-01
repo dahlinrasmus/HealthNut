@@ -1,4 +1,4 @@
-import { convert, dimensionOf, type IngredientProperties, type Unit } from "./units";
+import { convert, type IngredientProperties, type Unit } from "./units";
 
 export const NUTRIENTS = ["kcal", "protein", "carbs", "fat"] as const;
 export type Nutrient = (typeof NUTRIENTS)[number];
@@ -10,16 +10,6 @@ export interface RecipeLine {
   nutrition?: { per100: Nutrients; perUnit: "g" | "ml" } | undefined;
   /** Weights for this ingredient, needed to cross between g, ml and pieces. */
   weights?: IngredientProperties | undefined;
-}
-
-/** Which weights are still needed to compare a unit with the other units. */
-export function missingWeights(unit: Unit, others: Unit[], weights: IngredientProperties = {}) {
-  const crossing = others.filter((other) => dimensionOf(other) !== dimensionOf(unit));
-  const involved = new Set(crossing.flatMap((other) => [dimensionOf(unit), dimensionOf(other)]));
-  return {
-    density: involved.has("volume") && weights.densityGPerMl === undefined,
-    piece: involved.has("count") && weights.pieceWeightG === undefined,
-  };
 }
 
 export interface NutrientSum {
