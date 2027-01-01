@@ -2,14 +2,13 @@
  * Fixed weights per dl, used to count amounts given in volume. Nobody can edit
  * them in the app. A food that is not listed stays uncounted; nothing is guessed.
  *
- * Values are copied from Livsmedelsverket (the Swedish Food Agency):
- * - "pm": PM 2024, Volymvikter, viktförändringsfaktorer och avfall, tables 5-13
- * - "guide": Nyckel till Portionsguide, 2009
+ * Values are copied from Livsmedelsverket (the Swedish Food Agency), PM 2024,
+ * Volymvikter, viktförändringsfaktorer och avfall, tables 5-13 ("pm").
  */
 
 export interface VolumeWeight {
   gPerDl: number;
-  source: "pm" | "guide";
+  source: "pm";
 }
 
 /** [pattern matched against the start of the name, grams per dl, source, words that rule it out] */
@@ -39,12 +38,9 @@ const TABLE: Entry[] = [
   ["tahini", 100, "pm"],
   ["lingonsylt", 107, "pm"],
   ["äppelmos", 106, "pm"],
-  ["smör", 95, "guide", /raps|blandning/],
-  ["(bords|lätt)?margarin", 95, "guide", /flytande/],
-  ["jordnötssmör", 110, "guide"],
 ];
 
-// A word ends where no Swedish letter follows, so "smör" does not match "smörgås".
+// A word ends where no Swedish letter follows, so "mjölk" does not match "mjölkchoklad".
 const patterns = TABLE.map(([start, gPerDl, source, unless]) => ({
   pattern: new RegExp(`^(${start})(?![a-zåäöé])`),
   gPerDl,

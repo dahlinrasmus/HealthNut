@@ -125,7 +125,6 @@
     }
   },
   "weights": {
-    "pm": "Livsmedelsverket PM 2024",
-    "guide": "Livsmedelsverkets portionsguide 2009"
+    "pm": "Livsmedelsverket PM 2024"
   }
 }

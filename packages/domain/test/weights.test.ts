@@ -10,7 +10,7 @@ describe("volumeWeightOf", () => {
   });
 
   it("gives nothing rather than a look-alike", () => {
-    for (const name of ["Smörgåsrån", "Mjölkchoklad", "Mjölkpulver", "Vetemjöl fullkorn", "Vispgrädde vispad", "Strösocker", "Ägg"]) {
+    for (const name of ["Smör", "Mjölkchoklad", "Mjölkpulver", "Vetemjöl fullkorn", "Vispgrädde vispad", "Strösocker", "Ägg"]) {
       expect(volumeWeightOf(name), name).toBeUndefined();
     }
   });
