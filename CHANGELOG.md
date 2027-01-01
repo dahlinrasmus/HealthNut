@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Importing the same receipt again asks for confirmation (needs a new migration)
 - Corrections to receipt rows (name, amount per package, location) are remembered (needs a new migration)
 - Added import of ICA and Willys PDF receipts, reviewed before anything is saved
 - Added a shopping list, including what a recipe is missing (needs a new migration)

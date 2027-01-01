@@ -241,3 +241,17 @@ describe("receipt names", () => {
     await expect(count("receipt_names")).rejects.toThrow("permission denied");
   });
 });
+
+describe("receipt imports", () => {
+  const insert = (household: string) =>
+    db.query("insert into receipt_imports (household_id, fingerprint) values ($1, $2)", [household, "a".repeat(64)]);
+
+  it("are private to the household", async () => {
+    await as(ANNA);
+    await insert(annaHome);
+
+    await as(BERT);
+    expect(await count("receipt_imports")).toBe(0);
+    await expect(insert(annaHome)).rejects.toThrow("row-level security");
+  });
+});

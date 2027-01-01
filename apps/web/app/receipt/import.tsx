@@ -9,7 +9,7 @@ import type { Receipt } from "@healthnut/domain";
 
 const UNITS = ["st", "g", "kg", "ml", "dl", "l"] as const;
 
-function Review({ receipt }: { receipt: Receipt }) {
+function Review({ receipt, fingerprint, importedAt }: { receipt: Receipt; fingerprint: string; importedAt?: string | undefined }) {
   const [state, save, saving] = useActionState(addReceiptItems, {});
 
   if (state.added !== undefined) {
@@ -34,6 +34,18 @@ function Review({ receipt }: { receipt: Receipt }) {
       <input type="hidden" name="rows" value={receipt.items.length} />
       <input type="hidden" name="date" value={receipt.date ?? ""} />
       <input type="hidden" name="store" value={receipt.store} />
+      <input type="hidden" name="fingerprint" value={fingerprint} />
+      {importedAt && (
+        <>
+          <p className="error" role="alert">
+            {sv.receipt.twice} {new Date(importedAt).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" })}.
+          </p>
+          <label className="check">
+            <input type="checkbox" required />
+            {sv.receipt.anyway}
+          </label>
+        </>
+      )}
       <ul>
         {receipt.items.map((item, row) => (
           <li key={row}>
@@ -79,7 +91,12 @@ export function ReceiptImport() {
         <button disabled={reading}>{reading ? sv.receipt.reading : sv.receipt.read}</button>
       </form>
       {state.error && <p className="error" role="alert">{sv.receipt.errors[state.error]}</p>}
-      {state.receipt && <Review key={JSON.stringify(state.receipt)} receipt={state.receipt} />}
+      {state.receipt && <Review
+          key={JSON.stringify(state.receipt)}
+          receipt={state.receipt}
+          fingerprint={state.fingerprint!}
+          importedAt={state.importedAt}
+        />}
     </>
   );
 }

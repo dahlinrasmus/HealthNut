@@ -13,6 +13,7 @@ PGlite (in-process Postgres) with a small stand-in for Supabase's `auth` schema.
 | `recipes`, `recipe_ingredients` | Household recipes; nutrition is calculated when shown, not stored |
 | `shopping_items` | The household's shopping list |
 | `receipt_names` | What the household confirmed for a printed receipt name |
+| `receipt_imports` | Hashes of added receipts, to point out a second import |
 | `household_products` | What the household confirmed per barcode, with Open Food Facts nutrition |
 
 Rules:

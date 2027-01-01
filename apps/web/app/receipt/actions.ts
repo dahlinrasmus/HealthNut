@@ -4,10 +4,17 @@ import { applyRemembered, parseReceipt, type Receipt, type RememberedName } from
 import { revalidatePath } from "next/cache";
 import { householdId } from "../../lib/household";
 import { parseNewItem } from "../../lib/item-input";
+import { fingerprint } from "../../lib/receipt-fingerprint";
 import { receiptText } from "../../lib/receipt-text";
 import { createClient } from "../../lib/supabase";
 
-export type ReadState = { receipt?: Receipt; error?: "file" | "unknown" };
+export type ReadState = {
+  receipt?: Receipt;
+  fingerprint?: string;
+  /** Date of an earlier import of the same receipt. */
+  importedAt?: string;
+  error?: "file" | "unknown";
+};
 
 export async function readReceipt(_previous: ReadState, form: FormData): Promise<ReadState> {
   // Server actions can be called directly, so the sign-in is checked here too.
@@ -32,7 +39,16 @@ export async function readReceipt(_previous: ReadState, form: FormData): Promise
       unit: row.unit as RememberedName["unit"],
       location: row.location as RememberedName["location"],
     }));
-    return { receipt: { ...receipt, items: applyRemembered(receipt.items, names) } };
+    const id = fingerprint(receipt);
+    const earlier = await supabase.from("receipt_imports").select("imported_at").eq("fingerprint", id).limit(1);
+    if (earlier.error) console.error("reading receipt imports failed", earlier.error.message);
+    const importedAt = earlier.data?.[0]?.imported_at as string | undefined;
+
+    return {
+      receipt: { ...receipt, items: applyRemembered(receipt.items, names) },
+      fingerprint: id,
+      ...(importedAt && { importedAt }),
+    };
   } catch (error) {
     console.error("reading receipt failed", error instanceof Error ? error.message : "unknown");
     return { error: "file" };
@@ -110,6 +126,13 @@ export async function addReceiptItems(_previous: SaveState, form: FormData): Pro
       // Best effort: the item is already in the pantry.
       if (saved.error) console.error("saving receipt name failed", saved.error.message);
     }
+  }
+  const id = String(form.get("fingerprint") ?? "");
+  if (household && added > 0 && id) {
+    const saved = await supabase
+      .from("receipt_imports")
+      .upsert({ household_id: household, fingerprint: id }, { onConflict: "household_id,fingerprint" });
+    if (saved.error) console.error("saving receipt import failed", saved.error.message);
   }
   revalidatePath("/");
   return { added, failed };
