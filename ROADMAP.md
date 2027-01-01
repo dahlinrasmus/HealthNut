@@ -13,13 +13,13 @@
 - Cooking a recipe takes ingredients out of the pantry
 - Shopping list
 - Import of ICA and Willys PDF receipts
+- Shared households with invitation codes
 
 ## Next
 1. Verify recipes against the live project
 2. Photo receipts (JPG/PNG)
 
 ## Later
-- Shared households: invite family members to the same pantry, fridge and freezer (households and membership are already in the schema; needs invitations, a household picker and a custom email service)
 - Daily push notification about items about to expire, with a recipe suggestion (much later)
 Receipt scanning, recipes and nutrition, food log, meal planning, shopping list, productization.
 A receipt-reading prototype can run in parallel once sample receipts exist.
@@ -27,7 +27,7 @@ A receipt-reading prototype can run in parallel once sample receipts exist.
 ## Known issues
 - Scanned product names are stored as ingredient names; separate `products` and `barcodes` tables are still to come.
 - Open Food Facts lookups share the server's rate limit (about 10 searches per minute; check the current product-read limit).
-- Two simultaneous adds can create the same ingredient twice.
+- Two simultaneous adds can create the same ingredient or shopping-list line twice.
 - Deleting the last member of a household leaves its data behind; needed before account deletion ships.
 - Database tests use a stand-in for Supabase auth; verify once against the real project.
 - UI text is read directly from `messages/sv.json`; add an i18n library before a second language.

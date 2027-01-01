@@ -35,13 +35,14 @@ function Review({ receipt, fingerprint, importedAt }: { receipt: Receipt; finger
       <input type="hidden" name="date" value={receipt.date ?? ""} />
       <input type="hidden" name="store" value={receipt.store} />
       <input type="hidden" name="fingerprint" value={fingerprint} />
-      {importedAt && (
+      {(importedAt || state.duplicate) && (
         <>
           <p className="error" role="alert">
-            {sv.receipt.twice} {new Date(importedAt).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" })}.
+            {sv.receipt.twice}
+            {importedAt && ` ${new Date(importedAt).toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" })}`}.
           </p>
           <label className="check">
-            <input type="checkbox" required />
+            <input type="checkbox" name="again" required />
             {sv.receipt.anyway}
           </label>
         </>

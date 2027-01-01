@@ -255,3 +255,61 @@ describe("receipt imports", () => {
     await expect(insert(annaHome)).rejects.toThrow("row-level security");
   });
 });
+
+describe("shared households", () => {
+  const CARA = "00000000-0000-0000-0000-00000000000c";
+  const DAN = "00000000-0000-0000-0000-00000000000d";
+  const home = () => one<string>("select id as v from households");
+  const invite = () => one<string>("select create_invite() as v");
+  const join = (code: string) => db.query("select join_household($1)", [code]);
+  const claim = (household: string) =>
+    db.query("insert into receipt_imports (household_id, fingerprint) values ($1, $2)", [household, "c".repeat(64)]);
+  let caraHome: string;
+  let danHome: string;
+
+  beforeAll(async () => {
+    await db.exec("reset role");
+    await db.query("insert into auth.users (id, email) values ($1, 'cara@example.com'), ($2, 'dan@example.com')", [CARA, DAN]);
+    await as(CARA);
+    caraHome = await home();
+    await db.query("insert into shopping_items (household_id, name) values ($1, 'Kaffe')", [caraHome]);
+    await claim(caraHome);
+    await as(DAN);
+    danHome = await home();
+    await db.query("insert into shopping_items (household_id, name) values ($1, 'Te')", [danHome]);
+  });
+
+  it("lets an invited person see and use the shared data, including receipts", async () => {
+    await as(CARA);
+    const code = await invite();
+    await as(DAN);
+    await join(code.toLowerCase());
+    expect(await home()).toBe(caraHome);
+    expect(await one("select name as v from shopping_items")).toBe("Kaffe");
+    await expect(claim(caraHome)).rejects.toThrow("duplicate key");
+    expect(await count("household_overview()")).toBe(2);
+    // The own household is closed while sharing.
+    await expect(db.query("insert into shopping_items (household_id, name) values ($1, 'X')", [danHome])).rejects.toThrow("row-level security");
+  });
+
+  it("uses a code once and lets only the owner invite or remove", async () => {
+    await as(DAN);
+    await expect(invite()).rejects.toThrow("not_owner");
+    await expect(db.query("select remove_member($1)", [CARA])).rejects.toThrow("not_allowed");
+    await expect(db.query("select * from household_invites")).rejects.toThrow("permission denied");
+    await as(CARA);
+    const code = await invite();
+    await as(BERT);
+    await join(code);
+    await db.query("select remove_member()");
+    await expect(join(code)).rejects.toThrow("invalid_code");
+  });
+
+  it("returns a removed member to their own data", async () => {
+    await as(CARA);
+    await db.query("select remove_member($1)", [DAN]);
+    await as(DAN);
+    expect(await home()).toBe(danHome);
+    expect(await one("select name as v from shopping_items")).toBe("Te");
+  });
+});

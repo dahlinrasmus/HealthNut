@@ -55,7 +55,7 @@ export async function readReceipt(_previous: ReadState, form: FormData): Promise
   }
 }
 
-export type SaveState = { added?: number; failed?: string[] };
+export type SaveState = { added?: number; failed?: string[]; duplicate?: boolean };
 
 export async function addReceiptItems(_previous: SaveState, form: FormData): Promise<SaveState> {
   const supabase = await createClient();
@@ -65,6 +65,17 @@ export async function addReceiptItems(_previous: SaveState, form: FormData): Pro
   const date = String(form.get("date") ?? "");
   const purchasedOn = /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null;
   const known = new Map((existing.data ?? []).map((i) => [String(i.name).toLocaleLowerCase("sv"), i.id as string]));
+
+  // Claimed before anything is added: of two members importing at the same
+  // moment, only one gets through without confirming.
+  const id = String(form.get("fingerprint") ?? "");
+  let claimed = false;
+  if (household && id) {
+    const claim = await supabase.from("receipt_imports").insert({ household_id: household, fingerprint: id });
+    claimed = !claim.error;
+    if (claim.error?.code === "23505" && form.get("again") !== "on") return { duplicate: true };
+    if (claim.error && claim.error.code !== "23505") console.error("saving receipt import failed", claim.error.message);
+  }
 
   let added = 0;
   const failed: string[] = [];
@@ -127,13 +138,8 @@ export async function addReceiptItems(_previous: SaveState, form: FormData): Pro
       if (saved.error) console.error("saving receipt name failed", saved.error.message);
     }
   }
-  const id = String(form.get("fingerprint") ?? "");
-  if (household && added > 0 && id) {
-    const saved = await supabase
-      .from("receipt_imports")
-      .upsert({ household_id: household, fingerprint: id }, { onConflict: "household_id,fingerprint" });
-    if (saved.error) console.error("saving receipt import failed", saved.error.message);
-  }
+  // Nothing was added, so the receipt is free to be tried again.
+  if (claimed && added === 0) await supabase.from("receipt_imports").delete().eq("fingerprint", id);
   revalidatePath("/");
   return { added, failed };
 }

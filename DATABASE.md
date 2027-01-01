@@ -21,6 +21,7 @@ Rules:
 - Row Level Security is on for every table. `anon` has no access.
 - Quantity changes only through `add_inventory_item` and `record_inventory_change`,
   which write the history in the same transaction and never let stock go negative.
+- A user has one active household (`household_members.active`); `is_household_member` only counts that one. Invitations are single-use codes reached through `create_invite`, `join_household` and `remove_member`.
 - `cook_items` takes several amounts at once, all or nothing, and records them as cooked.
 - New users automatically get a personal household.
 

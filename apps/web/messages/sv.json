@@ -177,5 +177,31 @@
     "packages": "förpackningar.",
     "twice": "Det här kvittot har redan lagts in",
     "anyway": "Lägg in igen ändå"
+  },
+  "household": {
+    "title": "Hushåll",
+    "failed": "Hushållet kunde inte läsas. Har den nya databasfilen körts?",
+    "you": "du",
+    "roles": {
+      "owner": "ägare",
+      "member": "medlem"
+    },
+    "invite": "Bjud in",
+    "createCode": "Skapa inbjudningskod",
+    "codeHint": "Skicka koden till personen du vill dela med. Den gäller i 48 timmar och kan användas en gång.",
+    "join": "Gå med i ett annat hushåll",
+    "joinHint": "Du ser då det gemensamma skafferiet. Dina egna varor döljs men finns kvar och kommer tillbaka om du lämnar.",
+    "code": "Inbjudningskod",
+    "joinButton": "Gå med",
+    "leave": "Lämna hushållet",
+    "leaveHint": "Du går tillbaka till ditt eget skafferi. Det gemensamma finns kvar för de andra.",
+    "confirmLeave": "Ja, lämna",
+    "confirmRemove": "Ja, ta bort personen",
+    "errors": {
+      "invalid_code": "Koden är fel, använd eller för gammal.",
+      "has_members": "Du har medlemmar i ditt hushåll. Ta bort dem innan du går med i ett annat.",
+      "already_member": "Du är redan med i det hushållet.",
+      "save": "Det gick inte att spara, försök igen."
+    }
   }
 }
