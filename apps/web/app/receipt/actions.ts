@@ -1,6 +1,6 @@
 "use server";
 
-import { parseReceipt, type Receipt } from "@healthnut/domain";
+import { applyRemembered, parseReceipt, type Receipt, type RememberedName } from "@healthnut/domain";
 import { revalidatePath } from "next/cache";
 import { householdId } from "../../lib/household";
 import { parseNewItem } from "../../lib/item-input";
@@ -17,7 +17,22 @@ export async function readReceipt(_previous: ReadState, form: FormData): Promise
   if (!data.user || !(file instanceof File) || file.size === 0 || file.size > 4_000_000) return { error: "file" };
   try {
     const receipt = parseReceipt(await receiptText(new Uint8Array(await file.arrayBuffer())));
-    return receipt && receipt.items.length > 0 ? { receipt } : { error: "unknown" };
+    if (!receipt || receipt.items.length === 0) return { error: "unknown" };
+
+    // Memory is a convenience: without it the receipt is still shown as read.
+    const known = await supabase
+      .from("receipt_names")
+      .select("printed, name, per_count, unit, location")
+      .eq("store", receipt.store);
+    if (known.error) console.error("reading receipt names failed", known.error.message);
+    const names = (known.data ?? []).map((row) => ({
+      printed: row.printed as string,
+      name: row.name as string,
+      perCount: row.per_count === null ? null : Number(row.per_count),
+      unit: row.unit as RememberedName["unit"],
+      location: row.location as RememberedName["location"],
+    }));
+    return { receipt: { ...receipt, items: applyRemembered(receipt.items, names) } };
   } catch (error) {
     console.error("reading receipt failed", error instanceof Error ? error.message : "unknown");
     return { error: "file" };
@@ -68,8 +83,33 @@ export async function addReceiptItems(_previous: SaveState, form: FormData): Pro
       p_source: "receipt",
       p_purchased_on: purchasedOn,
     });
-    if (result.error) failed.push(label);
-    else added++;
+    if (result.error) {
+      failed.push(label);
+      continue;
+    }
+    added++;
+
+    const store = String(form.get("store") ?? "");
+    const printed = String(form.get(`printed-${row}`) ?? "");
+    const count = Number(form.get(`count-${row}`));
+    if (printed && count > 0) {
+      const weighed = form.get(`weighed-${row}`) === "1";
+      const saved = await supabase.from("receipt_names").upsert(
+        {
+          household_id: household,
+          store,
+          printed,
+          name: item.name,
+          per_count: weighed ? null : Math.round((item.quantity / count) * 1000) / 1000,
+          unit: weighed ? null : item.unit,
+          location: item.location,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "household_id,store,printed" },
+      );
+      // Best effort: the item is already in the pantry.
+      if (saved.error) console.error("saving receipt name failed", saved.error.message);
+    }
   }
   revalidatePath("/");
   return { added, failed };

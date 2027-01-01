@@ -221,3 +221,23 @@ describe("shopping list", () => {
     await expect(count("shopping_items")).rejects.toThrow("permission denied");
   });
 });
+
+describe("receipt names", () => {
+  const insert = (household: string) =>
+    db.query(
+      "insert into receipt_names (household_id, store, printed, name, per_count, unit, location) values ($1, 'ica', 'Mjölk', 'Mjölk', 1000, 'ml', 'fridge')",
+      [household],
+    );
+
+  it("are private to the household", async () => {
+    await as(ANNA);
+    await insert(annaHome);
+
+    await as(BERT);
+    expect(await count("receipt_names")).toBe(0);
+    await expect(insert(annaHome)).rejects.toThrow("row-level security");
+
+    await as(null);
+    await expect(count("receipt_names")).rejects.toThrow("permission denied");
+  });
+});

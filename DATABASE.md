@@ -12,6 +12,7 @@ PGlite (in-process Postgres) with a small stand-in for Supabase's `auth` schema.
 | `ingredient_nutrition` | Values per 100 g or ml for a household's ingredients, with source and version |
 | `recipes`, `recipe_ingredients` | Household recipes; nutrition is calculated when shown, not stored |
 | `shopping_items` | The household's shopping list |
+| `receipt_names` | What the household confirmed for a printed receipt name |
 | `household_products` | What the household confirmed per barcode, with Open Food Facts nutrition |
 
 Rules:

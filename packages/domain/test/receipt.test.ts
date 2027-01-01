@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseReceipt } from "../src/receipt";
+import { applyRemembered, parseReceipt } from "../src/receipt";
 
 // Shortened from real receipts; no card or member numbers.
 const ica = `ICA Supermarket Perstorp
@@ -53,5 +53,19 @@ describe("parseReceipt", () => {
   it("reports a total that does not add up, and refuses other text", () => {
     expect(parseReceipt(ica.replace("Betalat 72,73", "Betalat 99,00"))!.matchesTotal).toBe(false);
     expect(parseReceipt("Hej\nDetta är inget kvitto 12,00")).toBeNull();
+  });
+});
+
+describe("applyRemembered", () => {
+  it("uses the confirmed size per package, but keeps a printed weight", () => {
+    const items = applyRemembered(parseReceipt(ica)!.items, [
+      { printed: "Mellanmjölk lf", name: "Mellanmjölk", perCount: 1500, unit: "ml", location: "fridge" },
+      { printed: "Gul lök ICA", name: "Gul lök", perCount: null, unit: null, location: "pantry" },
+    ]);
+    expect(items.map((i) => [i.name, i.quantity, i.unit, i.remembered ?? false])).toEqual([
+      ["Blandade Bönor", 1, "st", false],
+      ["Gul lök", 520, "g", true],
+      ["Mellanmjölk", 3000, "ml", true],
+    ]);
   });
 });
