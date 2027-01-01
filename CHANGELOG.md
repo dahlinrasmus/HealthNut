@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- The cooking preview shows recipe amount, deducted amount and what is left, and warns about repeated ingredients
+- Adding a recipe ingredient cannot be submitted twice by a double tap
 - Cooking a recipe takes the ingredients out of the pantry, soonest best-before first (needs a new migration)
 - Added fixed weights from USDA FoodData Central (CC0) for sugar, oils, rice, pasta, eggs, fruit, vegetables and more
 - Amounts in volume count for foods with a fixed weight per dl from Livsmedelsverket (read-only)

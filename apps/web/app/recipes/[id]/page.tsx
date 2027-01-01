@@ -5,6 +5,7 @@ import sv from "../../../messages/sv.json";
 import { searchFoods } from "../../../lib/livsmedel";
 import { createClient } from "../../../lib/supabase";
 import { addLine, deleteRecipe, removeLine, updateRecipe } from "../actions";
+import { SubmitButton } from "../../submit-button";
 import { RecipeFields } from "../recipe-fields";
 
 const number = new Intl.NumberFormat("sv-SE", { maximumFractionDigits: 1 });
@@ -141,7 +142,7 @@ export default async function RecipePage({ params, searchParams }: Props) {
               {ingredients.data!.map((i) => <option key={i.id as string} value={i.id as string}>{i.name as string}</option>)}
             </select>
             <Measure />
-            <button>{sv.pantry.save}</button>
+            <SubmitButton label={sv.pantry.save} />
           </form>
         </details>
       )}
@@ -162,7 +163,7 @@ export default async function RecipePage({ params, searchParams }: Props) {
                 <input type="hidden" name="foodNumber" value={food.number} />
                 <strong>{food.name}</strong>
                 <Measure />
-                <button>{sv.pantry.save}</button>
+                <SubmitButton label={sv.pantry.save} />
               </form>
             </li>
           ))}

@@ -131,11 +131,14 @@
   "cook": {
     "start": "Laga",
     "title": "Laga receptet",
-    "takes": "Dras av från skafferiet",
-    "of": "av",
+    "takes": "Från skafferiet",
     "short": "Finns inte tillräckligt av",
     "confirm": "Bekräfta och dra av",
     "nothing": "Det finns inget i skafferiet att dra av.",
-    "done": "Klart! Skafferiet är uppdaterat."
+    "done": "Klart! Skafferiet är uppdaterat.",
+    "inRecipe": "I receptet",
+    "deduct": "Dras av",
+    "after": "Kvar efteråt",
+    "repeated": "Varan står på flera rader i receptet. Ta bort en om det är av misstag."
   }
 }
