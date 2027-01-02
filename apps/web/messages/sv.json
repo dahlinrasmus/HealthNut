@@ -214,5 +214,27 @@
     "fromRecipe": "Lägg till från recept",
     "failed": "Matdagboken kunde inte läsas. Har den nya databasfilen körts?",
     "hint": "Bara du ser din matdagbok. Loggning drar inte av något från skafferiet."
+  },
+  "meals": {
+    "label": "Måltid",
+    "breakfast": "Frukost",
+    "lunch": "Lunch",
+    "dinner": "Middag",
+    "snack": "Mellanmål",
+    "other": "Övrigt"
+  },
+  "boxes": {
+    "question": "Hur många matlådor sparar du?",
+    "hint": "En låda räknas som en portion. Lämna 0 om du inte sparar någon. Bäst före för kylen sätts till tre dagar framåt som en uppskattning.",
+    "fridge": "I kylen",
+    "freezer": "I frysen",
+    "save": "Spara matlådor",
+    "saved": "Matlådorna är sparade.",
+    "eat": "Ät en matlåda",
+    "count": "Antal lådor",
+    "eatButton": "Logga och dra av",
+    "perBox": "kcal/låda",
+    "estimated": "(uppskattat)",
+    "left": "kvar"
   }
 }

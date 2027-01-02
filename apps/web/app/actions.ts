@@ -120,7 +120,7 @@ export async function updateItem(form: FormData) {
   const supabase = await createClient();
   const current = await supabase
     .from("inventory_items")
-    .select("quantity, ingredient_id")
+    .select("quantity, ingredient_id, best_before")
     .eq("id", itemId)
     .single();
   if (current.error) redirect(`${back}?error=save`);
@@ -137,7 +137,12 @@ export async function updateItem(form: FormData) {
 
   const placed = await supabase
     .from("inventory_items")
-    .update({ location: edit.location, best_before: edit.bestBefore })
+    .update({
+      location: edit.location,
+      best_before: edit.bestBefore,
+      // A date typed by the user is no longer an estimate.
+      ...(edit.bestBefore !== current.data.best_before && { best_before_estimated: false }),
+    })
     .eq("id", itemId);
   // Shared catalog names are protected by Row Level Security and stay unchanged.
   const renamed = await supabase

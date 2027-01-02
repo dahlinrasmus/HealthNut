@@ -335,3 +335,42 @@ describe("food log", () => {
     await expect(count("food_log")).rejects.toThrow("permission denied");
   });
 });
+
+describe("meal boxes", () => {
+  let recipe: string;
+  const add = (fridge: number, freezer: number) =>
+    db.query("select add_meal_boxes($1, $2, $3, '2027-01-05', 500, 30, 40, 20)", [recipe, fridge, freezer]);
+  const eat = (id: string, boxes: number) =>
+    db.query("select eat_meal_box($1, $2, '2027-01-02', 'lunch')", [id, boxes]);
+  const fridgeBox = () =>
+    one<string>("select b.item_id as v from meal_boxes b join inventory_items i on i.id = b.item_id where i.location = 'fridge'");
+
+  it("saves boxes in the fridge and freezer", async () => {
+    await as(ANNA);
+    const home = await one<string>("select household_id as v from household_members where user_id = $1 and active", [ANNA]);
+    recipe = await one("insert into recipes (household_id, name, servings) values ($1, 'Gryta', 4) returning id as v", [home]);
+    await add(2, 3);
+    expect(await count("meal_boxes")).toBe(2);
+    expect(await one("select best_before_estimated as v from inventory_items where id = $1", [await fridgeBox()])).toBe(true);
+    await expect(add(0, 0)).rejects.toThrow("invalid_count");
+  });
+
+  it("takes a box from stock and logs it in one step", async () => {
+    await as(ANNA);
+    const id = await fridgeBox();
+    await eat(id, 2);
+    expect(Number(await one("select quantity as v from inventory_items where id = $1", [id]))).toBe(0);
+    expect(Number(await one("select kcal as v from food_log where meal = 'lunch'"))).toBe(1000);
+    await expect(eat(id, 1)).rejects.toThrow("insufficient_quantity");
+    expect(await one("select count(*)::int as v from food_log where meal = 'lunch'")).toBe(1);
+  });
+
+  it("is closed to other households", async () => {
+    await as(ANNA);
+    const id = await one<string>("select item_id as v from meal_boxes limit 1");
+    await as(BERT);
+    expect(await count("meal_boxes")).toBe(0);
+    await expect(add(1, 0)).rejects.toThrow("not_a_member");
+    await expect(eat(id, 1)).rejects.toThrow("not_a_member");
+  });
+});

@@ -9,6 +9,9 @@ export interface Item {
   ingredient_id: string;
   kcal?: number;
   kcalUnit?: string;
+  isBox?: boolean;
+  boxKcal?: number | null;
+  best_before_estimated?: boolean;
   quantity: number;
   unit: string;
   location: Location;
@@ -31,12 +34,15 @@ export function ItemRow({ item, today }: { item: Item; today: string }) {
             <span className={expiry === "passed" || expiry === "soon" ? "error" : undefined}>
               {" · "}
               {expiry === "passed" ? sv.expiry.passed : sv.expiry.bestBefore} {item.best_before}
+              {item.best_before_estimated && ` ${sv.boxes.estimated}`}
             </span>
           )}
           {item.kcal !== undefined && (
             <small>{` · ${number.format(item.kcal)} kcal/100 ${item.kcalUnit}`}</small>
           )}
+          {typeof item.boxKcal === "number" && <small>{` · ${number.format(item.boxKcal)} ${sv.boxes.perBox}`}</small>}
         </summary>
+        {item.isBox && <p><Link className="button" href="/log">{sv.boxes.eat}</Link></p>}
         <form action={removeFromItem}>
           <input type="hidden" name="itemId" value={item.id} />
           <input type="hidden" name="remaining" value={String(item.quantity)} />

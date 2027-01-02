@@ -14,7 +14,8 @@
 - Shopping list
 - Import of ICA and Willys PDF receipts
 - Shared households with invitation codes
-- Personal food log
+- Personal food log with meals
+- Lunch boxes saved from cooking
 
 ## Next
 1. Verify recipes against the live project

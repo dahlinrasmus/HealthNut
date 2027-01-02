@@ -1,17 +1,22 @@
 "use server";
 
-import { eaten, weightsFor, type Nutrients, type RecipeLine, type Unit } from "@healthnut/domain";
+import { eaten, weightsFor, type Nutrients, type RecipeLine } from "@healthnut/domain";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { isDay } from "../../lib/day";
+import { isDay, MEALS } from "../../lib/day";
 import { parseAmount, parseMeasure } from "../../lib/item-input";
 import { getFood } from "../../lib/livsmedel";
+import { recipeNutrition } from "../../lib/recipe-nutrition";
 import { createClient } from "../../lib/supabase";
 
 function dayOf(form: FormData): string {
   const day = String(form.get("date") ?? "");
   if (!isDay(day)) redirect("/log?error=invalid");
   return day;
+}
+
+function mealOf(form: FormData) {
+  return MEALS.find((m) => m === form.get("meal")) ?? null;
 }
 
 function done(day: string, ok: boolean): never {
@@ -25,31 +30,15 @@ export async function logRecipe(form: FormData) {
   if (portions === null || portions > 100) redirect(`/log?date=${day}&error=invalid`);
 
   const supabase = await createClient();
-  const id = String(form.get("recipeId") ?? "");
-  const [recipe, lines, nutrition] = await Promise.all([
-    supabase.from("recipes").select("name, servings").eq("id", id).single(),
-    supabase.from("recipe_ingredients").select("ingredient_id, quantity, unit, ingredients(name)").eq("recipe_id", id),
-    supabase.from("ingredient_nutrition").select("ingredient_id, per_100, per_unit"),
-  ]);
-  if (recipe.error || lines.error || nutrition.error) done(day, false);
-
-  const values = new Map(
-    nutrition.data.map((n) => [n.ingredient_id as string, { per100: n.per_100 as Nutrients, perUnit: n.per_unit as "g" | "ml" }]),
-  );
-  const rows = (lines.data as unknown as { ingredient_id: string; quantity: number; unit: Unit; ingredients: { name: string } | null }[]).map(
-    (line): RecipeLine => ({
-      quantity: Number(line.quantity),
-      unit: line.unit,
-      nutrition: values.get(line.ingredient_id),
-      weights: weightsFor(line.ingredients?.name ?? ""),
-    }),
-  );
+  const recipe = await recipeNutrition(supabase, String(form.get("recipeId") ?? ""), portions);
+  if (!recipe) done(day, false);
   const { error } = await supabase.from("food_log").insert({
     eaten_on: day,
-    label: recipe.data.name,
+    meal: mealOf(form),
+    label: recipe.name,
     amount: portions,
     unit: "portion",
-    ...eaten(rows, recipe.data.servings as number, portions),
+    ...recipe.values,
   });
   done(day, !error);
 }
@@ -84,11 +73,28 @@ export async function logFood(form: FormData) {
 
   const { error } = await supabase.from("food_log").insert({
     eaten_on: day,
+    meal: mealOf(form),
     label,
     amount: measure.quantity,
     unit: measure.unit,
     ...eaten([{ ...measure, nutrition, weights: weightsFor(label) }], 1, 1),
   });
+  done(day, !error);
+}
+
+export async function eatBox(form: FormData) {
+  const day = dayOf(form);
+  const count = Number(form.get("count") ?? "");
+  if (!Number.isInteger(count) || count < 1 || count > 100) redirect(`/log?date=${day}&error=invalid`);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("eat_meal_box", {
+    p_item_id: String(form.get("itemId") ?? ""),
+    p_count: count,
+    p_date: day,
+    p_meal: mealOf(form),
+  });
+  if (error?.message.includes("insufficient_quantity")) redirect(`/log?date=${day}&error=tooMuch`);
+  revalidatePath("/");
   done(day, !error);
 }
 
