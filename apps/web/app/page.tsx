@@ -29,10 +29,10 @@ export default async function PantryPage({ searchParams }: { searchParams: Promi
   const errorKey = ERRORS.find((e) => e === error);
   const supabase = await createClient();
 
-  const [items, history, nutrition] = await Promise.all([
+  const [items, history, nutrition, boxes] = await Promise.all([
     supabase
       .from("inventory_items")
-      .select("id, ingredient_id, quantity, unit, location, best_before, ingredients(name)")
+      .select("id, ingredient_id, quantity, unit, location, best_before, best_before_estimated, ingredients(name)")
       .gt("quantity", 0)
       .order("best_before", { nullsFirst: false }),
     supabase
@@ -41,6 +41,7 @@ export default async function PantryPage({ searchParams }: { searchParams: Promi
       .order("created_at", { ascending: false })
       .limit(20),
     supabase.from("ingredient_nutrition").select("ingredient_id, per_100, per_unit"),
+    supabase.from("meal_boxes").select("item_id, kcal"),
   ]);
   if (items.error) throw new Error(items.error.message);
   if (history.error) throw new Error(history.error.message);
@@ -50,7 +51,9 @@ export default async function PantryPage({ searchParams }: { searchParams: Promi
   const energy = new Map(
     (nutrition.data ?? []).map((n) => [n.ingredient_id as string, n as { per_100: { kcal?: number }; per_unit: string }]),
   );
+  const box = new Map((boxes.data ?? []).map((b) => [b.item_id as string, b.kcal === null ? null : Number(b.kcal)]));
   const all = (items.data as unknown as Item[]).map((item) => {
+    if (box.has(item.id)) return { ...item, isBox: true, boxKcal: box.get(item.id) ?? null };
     const known = energy.get(item.ingredient_id);
     return known?.per_100.kcal === undefined ? item : { ...item, kcal: known.per_100.kcal, kcalUnit: known.per_unit };
   });

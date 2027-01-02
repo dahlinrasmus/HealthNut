@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import sv from "../../../messages/sv.json";
 import { searchFoods } from "../../../lib/livsmedel";
 import { createClient } from "../../../lib/supabase";
-import { addLine, deleteRecipe, removeLine, updateRecipe } from "../actions";
+import { addLine, deleteRecipe, removeLine, saveBoxes, updateRecipe } from "../actions";
 import { SubmitButton } from "../../submit-button";
 import { RecipeFields } from "../recipe-fields";
 
@@ -21,7 +21,7 @@ interface Line {
 
 interface Props {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ error?: string; q?: string; cooked?: string }>;
+  searchParams: Promise<{ error?: string; q?: string; cooked?: string; boxes?: string }>;
 }
 
 function Measure() {
@@ -37,7 +37,7 @@ function Measure() {
 
 export default async function RecipePage({ params, searchParams }: Props) {
   const { id } = await params;
-  const { error, q, cooked } = await searchParams;
+  const { error, q, cooked, boxes } = await searchParams;
   const query = typeof q === "string" ? q.trim().slice(0, 100) : "";
   const supabase = await createClient();
 
@@ -91,7 +91,26 @@ export default async function RecipePage({ params, searchParams }: Props) {
         <p className="error" role="alert">{sv.pantry.errors[error]}</p>
       )}
 
-      {cooked === "1" && <p role="status">{sv.cook.done}</p>}
+      {cooked === "1" && (
+        <section>
+          <p role="status">{sv.cook.done}</p>
+          <h2>{sv.boxes.question}</h2>
+          <form action={saveBoxes}>
+            <input type="hidden" name="recipeId" value={id} />
+            <label>
+              {sv.boxes.fridge}
+              <input name="fridge" type="number" inputMode="numeric" min={0} max={100} defaultValue={0} />
+            </label>
+            <label>
+              {sv.boxes.freezer}
+              <input name="freezer" type="number" inputMode="numeric" min={0} max={100} defaultValue={0} />
+            </label>
+            <small>{sv.boxes.hint}</small>
+            <SubmitButton label={sv.boxes.save} />
+          </form>
+        </section>
+      )}
+      {boxes === "1" && <p role="status">{sv.boxes.saved}</p>}
       {rows.length > 0 && <p><Link className="button" href={`/recipes/${id}/cook`}>{sv.cook.start}</Link></p>}
 
       {rows.length > 0 && (
@@ -133,13 +152,13 @@ export default async function RecipePage({ params, searchParams }: Props) {
         ))}
       </ul>
 
-      {(ingredients.data?.length ?? 0) > 0 && (
+      {ingredients.data?.some((i) => !(i.name as string).startsWith("Matlåda: ")) && (
         <details>
           <summary>{sv.recipes.addOwn}</summary>
           <form action={addLine}>
             <input type="hidden" name="recipeId" value={id} />
             <select name="ingredientId" aria-label={sv.pantry.name}>
-              {ingredients.data!.map((i) => <option key={i.id as string} value={i.id as string}>{i.name as string}</option>)}
+              {ingredients.data!.filter((i) => !(i.name as string).startsWith("Matlåda: ")).map((i) => <option key={i.id as string} value={i.id as string}>{i.name as string}</option>)}
             </select>
             <Measure />
             <SubmitButton label={sv.pantry.save} />

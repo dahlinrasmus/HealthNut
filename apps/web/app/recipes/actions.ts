@@ -1,11 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cookingPlan } from "../../lib/cooking";
+import { shiftDay, today } from "../../lib/day";
 import { householdId, ingredientId } from "../../lib/household";
 import { parseMeasure, parseRecipe } from "../../lib/item-input";
 import { getFood } from "../../lib/livsmedel";
+import { recipeNutrition } from "../../lib/recipe-nutrition";
 import { createClient } from "../../lib/supabase";
 import { saveNutrition } from "../../lib/nutrition";
 
@@ -112,4 +115,36 @@ export async function cookRecipe(form: FormData) {
   revalidatePath("/");
   revalidatePath(back);
   redirect(`${back}?cooked=1`);
+}
+
+export async function saveBoxes(form: FormData) {
+  const id = String(form.get("recipeId") ?? "");
+  const back = `/recipes/${encodeURIComponent(id)}`;
+  const fridge = Number(form.get("fridge") || 0);
+  const freezer = Number(form.get("freezer") || 0);
+  const valid = (n: number) => Number.isInteger(n) && n >= 0 && n <= 100;
+  if (!valid(fridge) || !valid(freezer)) redirect(`${back}?cooked=1&error=invalid`);
+  if (fridge + freezer === 0) redirect(back);
+
+  const supabase = await createClient();
+  // One box is one portion.
+  const recipe = await recipeNutrition(supabase, id, 1);
+  if (!recipe) redirect(`${back}?cooked=1&error=save`);
+  const day = today((await headers()).get("x-vercel-ip-timezone"));
+  const { error } = await supabase.rpc("add_meal_boxes", {
+    p_recipe_id: id,
+    p_fridge: fridge,
+    p_freezer: freezer,
+    p_fridge_best_before: shiftDay(day, 3),
+    p_kcal: recipe.values.kcal,
+    p_protein: recipe.values.protein,
+    p_carbs: recipe.values.carbs,
+    p_fat: recipe.values.fat,
+  });
+  if (error) {
+    console.error("saving meal boxes failed", error.message);
+    redirect(`${back}?cooked=1&error=save`);
+  }
+  revalidatePath("/");
+  redirect(`${back}?boxes=1`);
 }
