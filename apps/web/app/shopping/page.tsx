@@ -52,7 +52,6 @@ export default async function ShoppingPage({ searchParams }: { searchParams: Pro
 
   return (
     <main>
-      <p><Link href="/">← {sv.scan.back}</Link></p>
       <h1>{sv.shopping.title}</h1>
       {(error === "invalid" || error === "save") && (
         <p className="error" role="alert">{sv.pantry.errors[error]}</p>

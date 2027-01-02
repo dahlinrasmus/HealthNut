@@ -12,7 +12,6 @@ export default async function RecipesPage({ searchParams }: { searchParams: Prom
 
   return (
     <main>
-      <p><Link href="/">← {sv.scan.back}</Link></p>
       <h1>{sv.recipes.title}</h1>
       {(error === "invalid" || error === "save") && (
         <p className="error" role="alert">{sv.pantry.errors[error]}</p>

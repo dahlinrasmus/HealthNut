@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- New design: HealthNut header, bottom navigation, light and dark colours
 - The food log is split into breakfast, lunch, dinner and snacks (needs a new migration)
 - After cooking, lunch boxes can be saved to the fridge or freezer and later eaten from the log
 - Added a personal food log with daily totals (needs a new migration)

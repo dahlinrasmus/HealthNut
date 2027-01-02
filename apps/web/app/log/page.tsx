@@ -71,7 +71,6 @@ export default async function LogPage({ searchParams }: { searchParams: Promise<
 
   return (
     <main>
-      <p><Link href="/">← {sv.scan.back}</Link></p>
       <h1>{sv.log.title}</h1>
       <div className="row">
         <Link className="button" href={`/log?date=${shiftDay(day, -1)}`}>← {sv.log.previous}</Link>
