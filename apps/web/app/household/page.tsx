@@ -1,4 +1,3 @@
-import Link from "next/link";
 import sv from "../../messages/sv.json";
 import { createClient } from "../../lib/supabase";
 import { SubmitButton } from "../submit-button";
@@ -25,7 +24,6 @@ export default async function HouseholdPage({ searchParams }: { searchParams: Pr
 
   return (
     <main>
-      <p><Link href="/">← {sv.scan.back}</Link></p>
       <h1>{sv.household.title}</h1>
       {problem && <p className="error" role="alert">{sv.household.errors[problem]}</p>}
       {result.error && (

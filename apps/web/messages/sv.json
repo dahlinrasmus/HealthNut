@@ -236,5 +236,10 @@
     "perBox": "kcal/låda",
     "estimated": "(uppskattat)",
     "left": "kvar"
+  },
+  "nav": {
+    "pantry": "Skafferi",
+    "log": "Dagbok",
+    "shopping": "Inköp"
   }
 }

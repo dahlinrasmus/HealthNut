@@ -70,12 +70,10 @@ export default async function PantryPage({ searchParams }: { searchParams: Promi
       <h1>{sv.pantry.title}</h1>
       {errorKey && <p className="error" role="alert">{sv.pantry.errors[errorKey]}</p>}
 
-      <p><Link className="button" href="/scan">{sv.scan.title}</Link></p>
-      <p><Link className="button" href="/log">{sv.log.title}</Link></p>
-      <p><Link className="button" href="/household">{sv.household.title}</Link></p>
-      <p><Link className="button" href="/receipt">{sv.receipt.title}</Link></p>
-      <p><Link className="button" href="/recipes">{sv.recipes.title}</Link></p>
-      <p><Link className="button" href="/shopping">{sv.shopping.title}</Link></p>
+      <div className="row actions">
+        <Link className="button" href="/scan">{sv.scan.title}</Link>
+        <Link className="button" href="/receipt">{sv.receipt.title}</Link>
+      </div>
 
       {all.length > 0 && (
         <form action="/" method="get" role="search">
